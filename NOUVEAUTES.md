@@ -1,5 +1,13 @@
 # Nouveautés
 
+## 1.0.3
+
+- The corvette workshop now has the internal landing bay, under "Access".
+
+En français :
+
+- L'atelier de corvettes propose maintenant la baie d'atterrissage interne, dans « Accès ».
+
 ## 1.0.2
 
 - The corvette workshop now has the tractor beam, under "Access". It goes on an outer wall, on the roof or under the floor of a habitation module, up to four per corvette as in the game, and its module installs itself.

@@ -21,6 +21,9 @@ try{
 await p.goto(url);await p.waitForSelector('body.ouvert');
 const L=p.locator('#nav [data-l]');for(let i=0;i<await L.count();i++){await L.nth(i).click();if(await p.locator('[data-a=atelier]').count())break}
 await p.click('[data-a=atelier]');await p.waitForSelector('#atv canvas');await p.waitForSelector('#atk button');
+// la baie d'atterrissage interne se pose partout où va la rampe de classe ambassadeur, et de la même façon
+const baies=await p.evaluate(()=>{const f=id=>CV.k.flatMap(c=>c[1]).find(v=>v[0]===id)?.map(id=>[{id,p:[0,0,0],u:[0,1,0],a:[0,0,1],c:0}]),l=x=>places([{id:'B_HAB1_A',p:[0,3,0],u:[0,1,0],a:[0,0,1],c:0}],f('B_ALK_'+x)).map(q=>JSON.stringify(q.N.map(o=>[o.id.slice(0,-1),o.p,o.u,o.a])));return[l('B'),l('D')]});
+ok('baie interne posée comme les autres rampes',baies[0].length>0&&baies[0].join()===baies[1].join());
 const av=await relire();
 // Les règles, sur la vraie corvette : tout tient, et chaque pièce retirée retrouve sa place parmi celles proposées.
 const R=await p.evaluate(P=>{const r=racine(P),ko=[];P.forEach((x,i)=>{if(i===r||!connue(x)||cellules(x).length>2)return;const l=places(P.filter((_,j)=>j!==i),[[x]]);if(!l.some(q=>memes(q.N[0],x)))ko.push(x.id)});
