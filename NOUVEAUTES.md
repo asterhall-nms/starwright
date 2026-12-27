@@ -1,5 +1,15 @@
 # Nouveautés
 
+## 1.0.2
+
+- The corvette workshop now has the tractor beam, under "Access". It goes on an outer wall, on the roof or under the floor of a habitation module, up to four per corvette as in the game, and its module installs itself.
+- The tractor beam has its in-game name and description everywhere, instead of "Bld Big Mag 1x1".
+
+En français :
+
+- L'atelier de corvettes propose maintenant le rayon tracteur, dans « Accès ». Il se pose sur une paroi extérieure, sur le toit ou sous le plancher d'un habitacle, quatre au plus par corvette comme en jeu, et son module s'installe tout seul.
+- Le rayon tracteur porte partout son nom et sa description du jeu, au lieu de « Bld Big Mag 1x1 ».
+
 ## 1.0.1
 
 - The Wraith, the living ship from an expedition, is now recognized as a living ship and no longer as a fighter: its "Add" list only offers the organic technologies it accepts. The Vintage Interceptor is recognized as a Sentinel interceptor.

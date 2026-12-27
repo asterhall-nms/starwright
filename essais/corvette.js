@@ -11,9 +11,9 @@ await p.goto(url);await p.waitForSelector('body.ouvert');
 const L=p.locator('#nav [data-l]'),N=await L.count();let n=-1,autre=-1;for(let i=0;i<N;i++){await L.nth(i).click();if(/^Pièces/.test(await p.locator('#tabs button').last().innerText()))n=i;else autre=i}
 ok('corvette trouvée',n>=0);await L.nth(n).click();await p.waitForSelector('#hero3d canvas');ok('aperçu affiché',true);
 const r=await p.evaluate(()=>{const C=MESH.Corvette,x=z=>({id:'B_HAB1_C',p:[0,0,z],u:[0,1,0],a:[0,0,1],c:99}),noms=l=>assemblerCorvette(C,l).map(v=>v[0]).sort().join();
- // chaque pièce connue garde au moins un modèle, sauf l'aimant invisible ; deux habitacles voisins ouvrent un passage, deux habitacles éloignés restent fermés
+ // chaque pièce connue garde au moins un modèle ; deux habitacles voisins ouvrent un passage, deux habitacles éloignés restent fermés
  return{sans:Object.keys(C.o).filter(i=>!C.o[i][1].length),pres:noms([x(0),x(-6)]),loin:noms([x(0),x(-30)]),un:assemblerCorvette(C,[x(0)]).length}});console.log(r);
-ok('modèles',r.sans.join()==='B_MAG_1X1'&&r.un>0&&r.pres!==r.loin);
+ok('modèles',!r.sans.length&&r.un>0&&r.pres!==r.loin);
 await p.locator('#tabs button').last().click();const total=+(await p.locator('#tabs button').last().innerText()).match(/\d+/)[0],t=await p.evaluate(()=>[...document.querySelectorAll('#corv li')].reduce((s,x)=>s+(+x.querySelector('b')?.textContent.slice(2)||1),0));ok('toutes les pièces listées',total>0&&t===total);
 ok('rien à enregistrer',await p.locator('#foot').isHidden());
 await p.setViewportSize({width:700,height:880});ok('pas de débordement',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await p.setViewportSize({width:1360,height:880});
