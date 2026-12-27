@@ -15,7 +15,8 @@ const inverse=m=>{const r=[m[0],m[4],m[8],m[1],m[5],m[9],m[2],m[6],m[10]],t=[0,3
 const net=x=>{const r=Math.round(x),q=Math.abs(x-r)<2e-3?r:Math.round(x*2)/2;return(Math.abs(x-q)<2e-3?q:Math.round(x*1e4)/1e4)+0};
 const poser=(m,x)=>{const n=produit(m,matrice(x));return{...x,p:[net(n[3]),net(n[7]),net(n[11])],u:[net(n[1]),net(n[5]),net(n[9])],a:[net(n[2]),net(n[6]),net(n[10])]}};
 const ident=[1,0,0,0,0,1,0,0,0,0,1,0],lieuP=q=>q.map(x=>Math.round(x*4)+0).join();
-const connue=x=>!!CV.o[x.id];
+/* Une pièce de structure. Le rayon tracteur a des prises, mais il se pose comme une fenêtre : il est rangé avec l'aménagement. */
+const connue=x=>!!CV.o[x.id]&&!genreI(x.id);
 /* Les prises d'une pièce, là où elle est posée. */
 function prises(x){
   const o=CV.o[x.id];if(!o)return[];const m=matrice(x);
@@ -38,33 +39,40 @@ const dedans=x=>!connue(x)&&x.id!=='U_PARAGON'||/^B_(WALL|STAIRS)/.test(x.id);
 function contenu(P,G){
   const V=P.flatMap((x,i)=>{const o=CV.o[x.id],m=matrice(x);return o?CV.s[o[0]][1].map(c=>[i,point(m,c)]):[]}),g=new Set(G);
   const ou=q=>V.find(([,c])=>Math.abs(q[0]-c[0])<=3&&Math.abs(q[1]-c[1])<=1.5&&Math.abs(q[2]-c[2])<=3)?.[0];
-  // d'abord juste devant l'objet (une cloison regarde l'intérieur), sinon ce sur quoi il est posé
-  return P.flatMap((x,i)=>{if(!dedans(x))return[];const q=(a,u)=>x.p.map((v,k)=>v+x.a[k]*a+x.u[k]*u),h=ou(q(.6,.6))??ou(q(0,-.6))??ou(q(-.6,0));return g.has(h)?[i]:[]});
+  // d'abord juste devant l'objet (une cloison regarde l'intérieur), sinon ce sur quoi il est posé, sinon l'habitacle au-dessus (rayon tracteur sous un plancher)
+  return P.flatMap((x,i)=>{if(!dedans(x))return[];const q=(a,u)=>x.p.map((v,k)=>v+x.a[k]*a+x.u[k]*u),h=ou(q(.6,.6))??ou(q(0,-.6))??ou(q(-.6,0))??ou(q(.6,1.8));return g.has(h)?[i]:[]});
 }
 /* ---- Aménagement intérieur ----
-   Fenêtres (F), meubles muraux (M) et escaliers (S) n'ont pas de prise comme les autres pièces : ils se posent sur une paroi ou au sol d'un habitacle.
-   Un meuble ne va que sur les parois gauche et droite, une fenêtre sur toutes celles qui donnent dehors, un escalier sous un autre habitacle. */
+   Fenêtres (F), meubles muraux (M), escaliers (S) et rayons tracteurs (T) n'ont pas de prise comme les autres pièces : ils se posent sur une paroi ou au sol d'un habitacle.
+   Un meuble ne va que sur les parois gauche et droite, une fenêtre sur toutes celles qui donnent dehors, un escalier sous un autre habitacle.
+   Un rayon tracteur va où irait une fenêtre, et aussi sur un toit ou sous un plancher : le jeu tourne alors son modèle. */
 /* NMSE: same source, the Int*_In and StairsT*_In sockets of the room scenes. Checked on a furnished corvette: every piece sits on one of them. */
-const genreI=id=>/^B_WALL_WIND/.test(id)?'F':/^B_WALL_/.test(id)?'M':/^B_STAIRS/.test(id)?'S':'';
+const genreI=id=>/^B_WALL_WIND/.test(id)?'F':/^B_WALL_/.test(id)?'M':/^B_STAIRS/.test(id)?'S':/^B_MAG_/.test(id)?'T':'';
 /* Chaque porte-bagages ouvre un coffre précis : le jeu n'en accepte qu'un de chaque par corvette. */
 const unique=id=>/^B_WALL_CARG/.test(id),coffreC=id=>+id.at(-1);
+/* Combien le jeu en accepte par corvette, d'après sa table des pièces. */
+const maximum=id=>unique(id)?1:genreI(id)==='T'?4:Infinity,auMaximum=(P,id)=>P.filter(x=>x.id===id).length>=maximum(id);
 const paroi=(p,a)=>lieuP(p)+'|'+a.map(v=>Math.round(v)+0).join();
-/* Les endroits libres pour ce genre d'aménagement : position au ras du sol et orientation, face vers l'intérieur. */
+/* Les endroits libres pour ce genre d'aménagement : position au ras du sol et orientation, face vers l'intérieur. cote = 1 sur un toit, -1 sous un plancher. */
 function logis(P,genre){
   const pris=new Set,occupe=new Set(P.flatMap(cellules)),haut=new Set,L=[],cel=(p,a,k)=>p.map((v,i)=>Math.round((v+a[i]*k+(i===1?1.5:0))/1.5)+0).join();
   for(const x of P){const g=genreI(x.id);if(g)pris.add(g==='S'?lieuP(x.p):paroi(x.p,x.a))}
   for(const x of P){const l=CV.i[x.id];if(!l)continue;const m=matrice(x);
     for(const [k,a,b,c,r] of l){const R=CV.r[r],w=produit(m,[R[0],R[1],R[2],a,R[3],R[4],R[5],b,R[6],R[7],R[8],c]).map(net);
-      if(k==='S')haut.add(lieuP([w[3],w[7],w[11]]));if(k===(genre==='S'?'S':'E')||k==='N'&&genre==='F')L.push(w)}}
+      if(k==='S')haut.add(lieuP([w[3],w[7],w[11]]));if(k===(genre==='S'?'S':'E')||k==='N'&&/[FT]/.test(genre))L.push(w)}
+    if(genre==='T')for(const t of prises(x))if(!t.s&&/^Room[TB]$/.test(CV.n[t.n])){const w=t.w.map(net);w[7]=net(w[7]-1.5);w.cote=CV.n[t.n]==='RoomT'?1:-1;L.push(w)}}
+  // un rayon tracteur prend la prise de l'habitacle : rien d'autre ne doit y être accroché
+  const prise=new Set;if(genre==='T'){const R=reseau(P);P.forEach((x,i)=>{if(CV.i[x.id])for(const t of R.T[i])if(!t.s&&(R.O.get(t.cle)||[]).some(j=>j!==i))prise.add(lieuP(t.t))})}
   return L.filter(w=>{const p=[w[3],w[7],w[11]],a=[w[2],w[6],w[10]];
     if(genre==='S'){const y=d=>lieuP([p[0],p[1]+d,p[2]]);return haut.has(y(3))&&![-3,0,3].some(d=>pris.has(y(d)))}
-    return!pris.has(paroi(p,a))&&!(genre==='F'&&occupe.has(cel(p,a,-3)))});
+    if(w.cote)return!pris.has(paroi(p,a))&&!prise.has(lieuP([p[0],p[1]+1.5,p[2]]))&&!occupe.has(cel([p[0],p[1]+w.cote*1.5,p[2]],a,0));
+    return!pris.has(paroi(p,a))&&!(/[FT]/.test(genre)&&occupe.has(cel(p,a,-3)))&&!(genre==='T'&&prise.has(lieuP([p[0],p[1]+1.5,p[2]])))});
 }
 const libresI=P=>{const M={};return x=>{const g=genreI(x.id);M[g]??=new Set(logis(P,g).map(w=>paroi([w[3],w[7],w[11]],[w[2],w[6],w[10]])));return M[g].has(paroi(x.p,x.a))}};
 function placesI(P,G,v){
   const o=G.find(x=>genreI(x.id));if(!o)return[];const inv=inverse(matrice(o)),libre=libresI(P),g=genreI(o.id);
   return logis(P,g).flatMap(w=>{const m=produit(w,inv).map(net),N=G.map(x=>poser(m,x));if(!N.every(x=>!genreI(x.id)||libre(x)))return[];
-    const k=g==='F'?-1:g==='M'?1:0;return[{v,m,N,t:[w[3],w[7]+1.5,w[11]],n:[w[2]*k,0,w[10]*k]}]});
+    const k=w.cote?0:/[FT]/.test(g)?-1:g==='M'?1:0;return[{v,m,N,t:[w[3],w[7]+1.5,w[11]],n:[w[2]*k,w.cote||0,w[10]*k]}]});
 }
 /* L'habitacle qui porte cette fenêtre ou ce meuble, ou -1. */
 const hoteI=(P,x)=>P.findIndex(y=>{const l=CV.i[y.id];if(!l)return false;const m=matrice(y);return l.some(([k,a,b,c])=>k!=='S'&&lieuP(point(m,[a,b,c]))===lieuP(x.p))&&contient(y,x)});
@@ -87,14 +95,14 @@ function grappe(P,sel){
 }
 /* Armes, décorations, boucliers et propulseurs se fixent par leur base sur une autre pièce, jamais l'inverse ni l'un sur l'autre :
    c'est le cas dans toutes les corvettes vérifiées. Le jeu les garde droits dans la sauvegarde et bascule leur modèle contre la paroi. */
-const POSEE=/^B_(TUR|DECO|SHL|TRU)_/;
+const POSEE=/^B_(TUR|DECO|SHL|TRU|MAG)_/;
 /* Toutes les places possibles d'un groupe de pièces (souvent une seule) contre les autres. variantes = plusieurs groupes au choix. */
 function places(P,variantes){
   const R=reseau(P),par=new Map,L=[],vus=new Set;
   P.forEach((x,i)=>POSEE.test(x.id)||R.T[i].forEach(t=>{if(!t.s&&R.O.has(t.cle))return;const k=t.n+'|'+t.s;par.has(k)?par.get(k).push(t):par.set(k,[t])}));
   variantes.forEach((G,v)=>{
     if(!G.some(connue))return L.push(...placesI(P,G,v));
-    const S=G.flatMap(x=>prises(x).filter(t=>t.s||!POSEE.test(x.id))),I=new Map;for(const s of S){const inv=inverse(s.w);for(const t of par.get(s.n+'|'+(1-s.s))||[]){
+    const S=G.filter(connue).flatMap(x=>prises(x).filter(t=>t.s||!POSEE.test(x.id))),I=new Map;for(const s of S){const inv=inverse(s.w);for(const t of par.get(s.n+'|'+(1-s.s))||[]){
       const m=produit(t.w,inv).map(net);if(m[5]<.9)continue; // le jeu garde toujours les pièces debout
       const k=v+'|'+m.join();if(vus.has(k))continue;vus.add(k);const N=G.map(x=>poser(m,x));if(tient(P,R,N))L.push({v,m,N,t:t.t,n:normale(t)})}}
   });
