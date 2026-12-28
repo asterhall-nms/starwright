@@ -38,14 +38,14 @@ static class Liaison
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
     }
 
-    /// <summary>Ce que la page montre de la suite : les outils présents, et le profil rangé par Asterhall (docs/PROFIL.md de son dépôt).</summary>
+    /// <summary>Ce que la page montre de la suite : les outils présents, et, si Asterhall en fait partie, le profil qu'il range (docs/PROFIL.md de son dépôt).</summary>
     public static JsonObject Suite()
     {
         var o = new JsonObject(); foreach (var r in Noms.Keys) o[r] = Trouver(r) != null;
         string pseudo = ""; int version = 0;
         try
         {
-            if (Dossier is { Length: > 0 } d && Path.Combine(d, "profil.json") is var f && File.Exists(f) && new FileInfo(f).Length < 1 << 16 && JsonNode.Parse(File.ReadAllText(f)) is JsonObject p && (int?)p["format"] == 1)
+            if (Trouver("launcher") != null && Dossier is { Length: > 0 } d && Path.Combine(d, "profil.json") is var f && File.Exists(f) && new FileInfo(f).Length < 1 << 16 && JsonNode.Parse(File.ReadAllText(f)) is JsonObject p && (int?)p["format"] == 1)
             { pseudo = (string?)p["pseudo"] ?? ""; version = (int?)p["version"] ?? 0; if (pseudo.Length > 200) pseudo = ""; }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or InvalidOperationException or FormatException) { pseudo = ""; }
@@ -66,12 +66,14 @@ static class Liaison
     }
 
     /// <summary>Ramène l'outil devant s'il est ouvert, le lance sinon. Rend « devant », « lance » ou « absent ».</summary>
-    public static string Ouvrir(string role)
+    public static string Ouvrir(string role, string page = "")
     {
         if (Trouver(role) is not { } exe) return "absent";
-        if (OperatingSystem.IsWindows() && Montrer(exe)) return "devant";
-        if (DateTime.UtcNow - lances.GetValueOrDefault(role) < TimeSpan.FromSeconds(8)) return "lance"; // il est en train de s'ouvrir
+        // Avec une page, on relance toujours : l'outil déjà ouvert la reçoit et passe devant tout seul.
+        if (page == "" && OperatingSystem.IsWindows() && Montrer(exe)) return "devant";
+        if (page == "" && DateTime.UtcNow - lances.GetValueOrDefault(role) < TimeSpan.FromSeconds(8)) return "lance"; // il est en train de s'ouvrir
         var p = new ProcessStartInfo(exe) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(exe)! };
+        if (page != "") { p.ArgumentList.Add("--page"); p.ArgumentList.Add(page); }
         foreach (var k in p.Environment.Keys.Where(k => k.StartsWith("EDITEUR_", StringComparison.OrdinalIgnoreCase)).ToList()) p.Environment.Remove(k); // nos variables de redémarrage ne le regardent pas
         try { Process.Start(p)?.Dispose(); } catch (System.ComponentModel.Win32Exception e) { throw new Refus($"Windows n'a pas pu ouvrir {Noms[role]}. (" + e.Message + ")"); }
         lances[role] = DateTime.UtcNow; return "lance";

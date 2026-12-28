@@ -1,5 +1,13 @@
 # Nouveautés
 
+## 1.2.0
+
+- If you use Asterhall, your avatar now appears at the top of the window. Click it to open your profile. Without Asterhall, nothing changes.
+
+En français :
+
+- Si tu utilises Asterhall, ton avatar apparaît maintenant en haut de la fenêtre. Clique dessus pour ouvrir ton profil. Sans Asterhall, rien ne change.
+
 ## 1.1.0
 
 - Your character's look can now become your avatar in Asterhall, our new launcher, without changing your save. The "Appearance" page lets you choose: save it to your game, or use it as an avatar.
