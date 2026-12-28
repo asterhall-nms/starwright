@@ -6,6 +6,8 @@ on:
   pull_request:
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 jobs:
   publier:
     runs-on: windows-latest
@@ -32,9 +34,21 @@ jobs:
         uses: actions/upload-artifact@v4
         with: { name: captures, path: captures, retention-days: 7 }
       - if: github.ref == 'refs/heads/main'
+        id: v
         run: |
           v=$(sed -n 's/.*<Version>\(.*\)<\/Version>.*/\1/p' Editeur.csproj)
           if gh release view "v$v" >/dev/null 2>&1; then echo "Version $v déjà publiée"; exit 0; fi
           mv pub.zip Starwright.zip
+          echo "v=$v" >> "$GITHUB_OUTPUT"
+      # Preuve d'origine : relie les fichiers publiés à ce dépôt et à ce commit.
+      - if: steps.v.outputs.v
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            Starwright.zip
+            pub/EditeurSauvegardeNMS.exe
+      - if: steps.v.outputs.v
+        run: |
+          v='${{ steps.v.outputs.v }}'
           awk -v h="## $v" '{sub(/\r$/,"")} $0==h{f=1;next} /^## /{f=0} f' NOUVEAUTES.md > notes.txt
           gh release create "v$v" Starwright.zip --title "Version $v" --notes-file notes.txt

@@ -64,6 +64,18 @@ Keep the `donnees` folder next to the application: it holds the icons and the 3D
 - **Nothing from your game is sent anywhere.** It only goes online to check GitHub for updates.
 - **To remove it**, delete its folder. Your backups stay in Documents until you delete them.
 
+## Check your download
+
+Versions published after 1.2.0 carry a **GitHub attestation**. It is a proof of origin: it shows that GitHub built the file from the code on this page, and that nobody has changed it since. It doesn't say the program is free of flaws or danger: to judge that, the code is here for anyone to read.
+
+This is optional. To check, install [GitHub CLI](https://cli.github.com), a free tool from GitHub, and sign in with `gh auth login`. Then open a terminal in your download folder and type:
+
+```
+gh attestation verify Starwright.zip --repo clement669/nms-save-editor
+```
+
+If the file is the original one, the command shows `Verification succeeded!`. The same command works with `EditeurSauvegardeNMS.exe`, the program inside the archive. All attestations are also [listed on GitHub](https://github.com/clement669/nms-save-editor/attestations).
+
 ## Good to know
 
 - It works with the Steam version on Windows. For another platform, use NMSE, below.
