@@ -1,5 +1,19 @@
 # Nouveautés
 
+## 1.1.0
+
+- Your character's look can now become your avatar in Asterhall, our new launcher, without changing your save. The "Appearance" page lets you choose: save it to your game, or use it as an avatar.
+- The button at the bottom of the menu gathers all our tools: Asterhall, Startuner and Stardex. It opens the ones you have and shows your Asterhall nickname and avatar.
+- "Updates" is now written in full at the top of the window.
+- Another tool can open Starwright directly on a given page.
+
+En français :
+
+- L'apparence de ton personnage peut devenir ton avatar dans Asterhall, notre nouveau lanceur, sans rien changer à ta partie. La page « Apparence » te laisse choisir : l'enregistrer dans ta partie, ou l'utiliser comme avatar.
+- Le bouton en bas du menu réunit tous nos outils : Asterhall, Startuner et Stardex. Il ouvre ceux que tu as, et montre ton pseudo et ton avatar Asterhall.
+- « Mises à jour » est maintenant écrit en toutes lettres en haut de la fenêtre.
+- Un autre outil peut ouvrir Starwright directement sur une page précise.
+
 ## 1.0.3
 
 - The corvette workshop now has the internal landing bay, under "Access".

@@ -80,6 +80,8 @@ Keep the `donnees` folder next to the application: it holds the icons and the 3D
 
 **[Startuner](https://github.com/clement669/nms-mod-config-menu)** (first called NMS Mod Config Menu), my other No Man's Sky tool: a settings menu for your mods. Change a value, flip a switch, save, play. The "Startuner" button in the left menu opens it directly, and it has the same button to come back here.
 
+All our tools can also be installed and updated together with **[Asterhall](https://github.com/clement669/asterhall)**, and **[Stardex](https://github.com/clement669/stardex)** explains the game with interactive guides.
+
 ## Thank you, NMSE
 
 This editor runs on the open source engine of **[NMSE (No Man's Save Editor)](https://github.com/vectorcmdr/NMSE)**, by **vectorcmdr**. Reading and writing No Man's Sky saves correctly is the hard part, and that work is theirs. A huge thank you for making it and for sharing it. My version simply adds a few features and an interface that I personally find nicer to use.

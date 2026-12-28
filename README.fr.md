@@ -80,6 +80,8 @@ Garde le dossier `donnees` à côté de l'application : il contient les icônes 
 
 **[Startuner](https://github.com/clement669/nms-mod-config-menu/blob/main/README.fr.md)** (d'abord nommé NMS Mod Config Menu), mon autre outil pour No Man's Sky : un menu de réglages pour tes mods. Change une valeur, bascule un interrupteur, enregistre, joue. Le bouton « Startuner », dans le menu de gauche, l'ouvre directement ; il a le même bouton pour revenir ici.
 
+Tous nos outils s'installent et se mettent aussi à jour ensemble avec **[Asterhall](https://github.com/clement669/asterhall)**, et **[Stardex](https://github.com/clement669/stardex)** explique le jeu avec des guides interactifs.
+
 ## Merci à NMSE
 
 Cet éditeur s'appuie sur le moteur open source de **[NMSE (No Man's Save Editor)](https://github.com/vectorcmdr/NMSE)**, de **vectorcmdr**. Lire et écrire correctement les sauvegardes de No Man's Sky, c'est le plus difficile, et ce travail est le sien. Un immense merci pour l'avoir fait, et pour l'avoir partagé. Ma version ajoute simplement des fonctionnalités et une interface graphique plus agréable selon moi.
