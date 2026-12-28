@@ -7,10 +7,12 @@ using NMSE.Data;
 using NMSE.IO;
 using NMSE.Models;
 
-MiseAJour.Reprendre(); Liaison.Noter();
+MiseAJour.Reprendre();
 
 // --- Préparation -------------------------------------------------------------
 string? Option(string n) { int i = Array.IndexOf(args, n); return i >= 0 && i + 1 < args.Length ? args[i + 1] : null; }
+string demandee = Liaison.Page(Option("--page")); if (!Liaison.Commencer(demandee)) return;
+Liaison.Noter();
 static Stream Ressource(string n) => typeof(Partie).Assembly.GetManifestResourceStream(n) ?? throw new FileNotFoundException(n);
 
 var mapper = new JsonNameMapper(); using (var m = Ressource("mapping.json")) mapper.Load(m);
@@ -41,7 +43,7 @@ var b = WebApplication.CreateSlimBuilder(new WebApplicationOptions { Args = [] }
 b.Logging.ClearProviders();
 b.WebHost.ConfigureKestrel(k => { k.Listen(System.Net.IPAddress.Loopback, int.Parse(Option("--port") ?? "0")); k.Limits.MaxRequestBodySize = 8 << 20; });
 var app = b.Build();
-DateTime vu = DateTime.UtcNow; int ouvertes = 0; bool propre = false; // propre : l'éditeur a sa propre fenêtre
+DateTime vu = DateTime.UtcNow; var ecoutes = new System.Collections.Concurrent.ConcurrentDictionary<int, System.Threading.Channels.Channel<string>>(); int numero = 0; bool propre = false; // propre : l'éditeur a sa propre fenêtre
 
 app.Use(async (x, suite) =>
 {
@@ -187,7 +189,15 @@ app.MapGet("/api/version", async () =>
     var m = await MiseAJour.Chercher();
     return Json($"{{\"actuelle\":\"{MiseAJour.Version}\",\"derniere\":\"{m.Version}\",\"nouvelle\":{(m.Nouvelle ? "true" : "false")},\"taille\":{m.Taille},\"notes\":{Texte(m.Notes)}}}");
 });
-app.MapPost("/api/outil-mods", () => { lock (verrou) return Json("{\"etat\":\"" + Liaison.Ouvrir() + "\"}"); });
+app.MapGet("/api/suite", () => Json(Liaison.Suite().ToJsonString()));
+app.MapGet("/api/avatar", () => Liaison.Avatar() is { } i ? Results.Bytes(i, "image/png") : Results.NoContent());
+app.MapPost("/api/avatar", async (HttpRequest r) =>
+{
+    using var q = await JsonDocument.ParseAsync(r.Body); var a = q.RootElement.GetProperty("apparence"); string t = a.GetRawText();
+    if (a.ValueKind != JsonValueKind.Object || t.Length > 1 << 16) throw new Refus("Cette apparence est illisible.");
+    lock (verrou) Liaison.Proposer(t); return Json("{}");
+});
+app.MapPost("/api/outil", async (HttpRequest r) => { using var q = await JsonDocument.ParseAsync(r.Body); string role = q.RootElement.GetProperty("role").GetString() ?? ""; lock (verrou) return Json("{\"etat\":\"" + Liaison.Ouvrir(role) + "\"}"); });
 app.MapGet("/api/ici", () => Json($"{{\"actuelle\":\"{MiseAJour.Version}\"}}"));
 app.MapPost("/api/version", async (HttpContext x) =>
 {
@@ -195,7 +205,20 @@ app.MapPost("/api/version", async (HttpContext x) =>
     _ = Task.Run(async () => { await Task.Delay(700); Environment.Exit(0); }); return Json("{}");
 });
 
-app.MapGet("/api/presence", async (HttpContext x) => { Interlocked.Increment(ref ouvertes); try { await x.Response.WriteAsync("\n"); await x.Response.Body.FlushAsync(); await Task.Delay(-1, x.RequestAborted); } catch (OperationCanceledException) { } finally { Interlocked.Decrement(ref ouvertes); vu = DateTime.UtcNow; } });
+app.MapGet("/api/presence", async (HttpContext x) => { int n = Interlocked.Increment(ref numero); var c = System.Threading.Channels.Channel.CreateUnbounded<string>(); ecoutes[n] = c; try { await x.Response.WriteAsync("\n"); await x.Response.Body.FlushAsync(); await foreach (var p in c.Reader.ReadAllAsync(x.RequestAborted)) { await x.Response.WriteAsync(p + "\n"); await x.Response.Body.FlushAsync(); } } catch (OperationCanceledException) { } finally { ecoutes.TryRemove(n, out _); vu = DateTime.UtcNow; } });
+
+// Une page demandée par un autre outil arrive par cette même connexion, et la fenêtre passe devant.
+_ = Task.Run(async () =>
+{
+    while (true)
+    {
+        await Task.Delay(300); if (Liaison.Prendre() is not { Length: > 0 } p) continue;
+        foreach (var c in ecoutes.Values) c.Writer.TryWrite(p);
+#if FENETRE
+        if (OperatingSystem.IsWindows()) Fenetre.Devant();
+#endif
+    }
+});
 
 string donnees = Path.Combine(AppContext.BaseDirectory, "donnees");
 // Nom de chaque fichier → paquet .zip qui le contient. Chaque lecture rouvre son paquet : plusieurs peuvent avoir lieu en même temps.
@@ -216,7 +239,7 @@ app.MapGet("/{**p}", (string? p) =>
 });
 
 app.Start();
-string adresse = app.Urls.First() + "/#" + cle;
+string adresse = app.Urls.First() + "/#" + cle + (demandee == "" ? "" : "," + demandee);
 bool FenetrePropre()
 {
 #if FENETRE
@@ -225,7 +248,7 @@ bool FenetrePropre()
     return propre;
 }
 if (args.Contains("--sans-fenetre")) Console.WriteLine(adresse); else if (!FenetrePropre()) FenetreEdge(adresse);
-if (!propre && !args.Contains("--rester")) _ = Task.Run(async () => { while (true) { await Task.Delay(2000); if (Volatile.Read(ref ouvertes) == 0 && DateTime.UtcNow - vu > TimeSpan.FromSeconds(20)) app.Lifetime.StopApplication(); } });
+if (!propre && !args.Contains("--rester")) _ = Task.Run(async () => { while (true) { await Task.Delay(2000); if (ecoutes.IsEmpty && DateTime.UtcNow - vu > TimeSpan.FromSeconds(20)) app.Lifetime.StopApplication(); } });
 app.WaitForShutdown();
 
 // Sans WebView2, on passe par Edge : il est présent sur tout Windows récent et sait ouvrir une page dans une fenêtre simple, sans barre d'adresse.

@@ -15,7 +15,7 @@ static class Fenetre
     /// <summary>Vrai si l'éditeur a sa propre fenêtre, faux s'il s'affiche dans Edge.</summary>
     public static bool Propre { get; private set; }
     const int MinL = 860, MinH = 560;
-    const uint Fermeture = 0x0010, Reveil = 0x8001, Clavier = 0x8002;
+    const uint Fermeture = 0x0010, Reveil = 0x8001, Clavier = 0x8002, Avancer = 0x8003;
     static readonly string Dossier = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "EditeurSauvegardeNMS");
     static readonly Color Fond = Color.FromArgb(0x12, 0x3b, 0x40);
 
@@ -32,6 +32,8 @@ static class Fenetre
         fil.SetApartmentState(ApartmentState.STA); fil.Start();
         return true;
     }
+    /// <summary>Un autre outil a demandé une page : la fenêtre revient devant.</summary>
+    public static void Devant() { if (h != 0) PostMessageW(h, Avancer, 0, 0); }
     static void Noter(Exception e) { try { Directory.CreateDirectory(Dossier); File.WriteAllText(Path.Combine(Dossier, "erreur.txt"), e.ToString()); } catch (IOException) { } }
 
     // --- Tâches à exécuter sur le fil de la fenêtre --------------------------------
@@ -151,6 +153,7 @@ static class Fenetre
                 case 0x0005: if (w != 1) { Ajuster(); Taille(false); } return 0;
                 case 0x0003: vue?.NotifyParentWindowPositionChanged(); return 0;
                 case 0x0007: PostMessageW(f, Clavier, 0, 0); return 0;
+                case Avancer: if (IsIconic(f)) ShowWindow(f, 9); SetForegroundWindow(f); return 0;
                 case Clavier: // le clavier va à la page, une fois que Windows a fini d'activer la fenêtre
                     if (montree && GetForegroundWindow() == f) vue?.MoveFocus(CoreWebView2MoveFocusReason.Programmatic);
                     essaisClavier = 0; SetTimer(f, 3, 250, 0); return 0;
@@ -203,6 +206,7 @@ static class Fenetre
     [DllImport(U)] static extern bool ShowWindow(IntPtr h, int c);
     [DllImport(U)] static extern bool SetForegroundWindow(IntPtr h);
     [DllImport(U)] static extern bool IsZoomed(IntPtr h);
+    [DllImport(U)] static extern bool IsIconic(IntPtr h);
     [DllImport(U)] static extern bool GetClientRect(IntPtr h, out Cadre r);
     [DllImport(U)] static extern bool GetWindowPlacement(IntPtr h, ref Emplacement p);
     [DllImport(U)] static extern bool SetWindowPlacement(IntPtr h, ref Emplacement p);

@@ -11,7 +11,8 @@ const RK='CBASX',B={ty:'Fighter',p:[0,0,0],c:'S',pair:true,dest:'',v:'',g:''},K=
 let parties=[],pid=null,emp='',inf=null,S0=null,S=null,passe=[],futur=[],page='accueil',vu=0,onglet=0,sel=null,plan=null,but='mix',edite=-1,rangs=new Set,genreT='',flt={t:'',r:'',u:''},fresh=new Set,copies='',occupe=false,ask=null;
 
 /* ---- Échanges avec l'éditeur ---- */
-const cle=location.hash.slice(1);
+/* L'adresse de départ porte la clé, puis parfois la page demandée par un autre outil : #<clé>,<page>. */
+const [cle,pageVoulue]=location.hash.slice(1).split(',');let demandee=pageVoulue||'';
 async function api(u,corps){
   let r;try{r=await fetch('/api/'+u,{headers:{'X-Cle':cle},...(corps?{method:'POST',body:JSON.stringify(corps)}:{})})}catch{throw Error($t`L’éditeur ne répond plus. Ferme cette fenêtre et relance-le.`)}
   const j=await r.json().catch(()=>({}));if(!r.ok)throw Error($m(j.erreur)||$t`L’éditeur a refusé la demande.`);return j;
@@ -40,7 +41,7 @@ async function ouvrir(id,garder){
   pid=id;emp=j.empreinte;inf=r;S0=r.etat;S=copy(S0);passe=[];futur=[];plan=null;sel=null;edite=-1;ask=null;
   let n=cle?S.L.findIndex(l=>cleLieu(l)===cle):-1;B.dest=K.to='';
   if(n<0){n=Math.max(0,S.L.findIndex(l=>l.k==='ship'&&l.i===S.cur));onglet=0;if(!garder)page='accueil'}
-  vu=n;document.body.classList.add('ouvert');$('sv').hidden=false;bandeau();dessiner();
+  vu=n;document.body.classList.add('ouvert');$('sv').hidden=false;bandeau();dessiner();montrerDemandee();
 }
 function bloquer(t,p){document.body.classList.remove('ouvert');$('sv').hidden=$('foot').hidden=true;$('at').textContent=t;$('ap').textContent=p;$('re').hidden=false}
 async function demarrer(){
@@ -61,7 +62,7 @@ async function verifier(){
     if(ap&&ap.date!==av){if(!modifs().ordres.length){await ouvrir(pid,true);dire($t`Le jeu a enregistré ta partie : elle vient d’être relue.`)}else dire($t`Le jeu a modifié cette partie depuis son ouverture. Tes changements ne pourront pas être enregistrés : il faudra la rouvrir.`,9000)}
   }catch(e){dire(e.message)}
 }
-addEventListener('focus',verifier);
+addEventListener('focus',verifier);addEventListener('focus',()=>lireSuite());
 
 /* ---- Modifier et annuler ---- */
 const L=()=>S.L[vu],I=()=>L().inv[Math.min(onglet,L().inv.length-1)];
@@ -171,7 +172,7 @@ function dMenu(){
       const co=g.k==='coffres',o=!co&&grpOuv===g.k,actif=ici===g.k&&(co||!o),
         pt=g.p.some(p=>touches.has(p))||!o&&(M.some(([l])=>touches.has(cleLieu(l)))||(g.plus||[]).some(x=>touches.has(x[0])));
       return`<div class="grp${o?' ouv':''}" data-grp="${g.k}"><button data-groupe="${g.k}" ${co?actif?'aria-current="page"':'':`${g.p.includes(page)?'aria-current="page" ':''}`+`aria-expanded="${o}"${actif?' class="ici"':''}`}>${ico(g.k)}<span>${g.n}</span>${point(pt)}${co?'':ico('chevron')}</button><div class="ss">${sous.join('')}</div></div>`}).join('')
-    +`<button class="outm" data-a="outilMods" title="${$t`Ouvre Startuner, l’outil de réglage des mods, ou le ramène devant s’il est déjà ouvert.`}">${ico('lien')}<span>Startuner<small>${$t`Réglages des mods`}</small></span></button>`+liensBas();
+    +`<button class="outm" data-a="panneau" aria-haspopup="dialog" title="${$t`Tous nos outils pour No Man’s Sky : les ouvrir, ou les télécharger.`}">${avatarSuite?`<img src="${avatarSuite}" alt="">`:ASTERHALL}<span>${esc(suite.pseudo||'Asterhall')}<small>${suite.pseudo?'Asterhall':$t`La suite d’outils`}</small></span></button>`+liensBas();
   $('nav').scrollTop=y;
   dEntete();
 }
@@ -194,7 +195,7 @@ function dCoffres(l){
 function dEntete(){
   const n=!!maj?.nouvelle,t=n?$t`La version ${esc(maj.derniere)} est disponible`:$t`Version et mises à jour`;
   $('btmaj').hidden=$('btreg').hidden=false;$('btmaj').classList.toggle('neuf',n);$('btmaj').title=t;$('btmaj').setAttribute('aria-label',t);
-  $('btmaj').innerHTML=ico('maj')+(n?`<span>${$t`Mise à jour`}</span>`:'');$('btreg').innerHTML=ico('reglages');$('btreg').title=$t`Paramètres`;$('btreg').setAttribute('aria-label',$t`Paramètres`);
+  $('btmaj').innerHTML=ico('maj')+`<span>${n?$t`Mise à jour`:$t`Mises à jour`}</span>`;$('btreg').innerHTML=ico('reglages');$('btreg').title=$t`Paramètres`;$('btreg').setAttribute('aria-label',$t`Paramètres`);
   for(const [k,p] of[['btmaj','version'],['btreg','apropos'],['btcop','copies']])$(k).classList.toggle('ici',page===p);
   $('btcop').innerHTML=ico('copies');$('btcop').setAttribute('aria-label',$t`Copies de sécurité`);$('btcop').dataset.bulle=$t`Copies de sécurité`+'\n'+$t`Une copie est faite avant chaque enregistrement.`;
   if(n&&majVue!==maj.derniere&&page!=='version'){majVue=maj.derniere;dire($t`La version ${esc(maj.derniere)} est disponible : clique sur « Mise à jour », en haut de la fenêtre.`,9000)}
@@ -716,6 +717,7 @@ async function dApparence(){
     ${r?`<div class="chp"><span>${$t`Tenues toutes prêtes`}</span><div class="lks">${looks.map((_,j)=>`<button class="btn" data-al="${j}" aria-label="${$t`Tenue ${j+1}`}">${j+1}</button>`).join('')}</div></div>
     ${ligne('apb',$t`Corpulence`,'data-ao="BODYSHAPE"',pc(corps),0,100,'',25)}${visage?ligne('apv',$t`Forme du visage`,'data-ao="HEADPOSE"',pc(a.o.HEADPOSE??0),0,90,'',10):''}
     <p class="hint">${$t`Changer de peuple ou de tenue remplace toute l’apparence. Ce sont les tenues que le jeu propose lui-même.`}</p>`:`<p class="hint">${$t`Cette partie n’a pas encore d’apparence personnalisée : choisis un peuple pour commencer.`}</p>`}</div>
+   <div class="sbox" id="ap_s"></div>
    <div class="sbox"><div class="sh"><h2>${$t`Titre`}</h2></div><select id="apt" aria-label="${$t`Titre`}">${titreDe(S.B)?'':`<option value="" selected>${$t`Titre inconnu`}</option>`}${PAR.titres.map(x=>[x[0],nomTitre(x),x[1]<0]).sort((x,y)=>y[2]-x[2]||x[1].localeCompare(y[1],LG)).map(([k,n])=>`<option value="${k}" ${k===S.B?'selected':''}>${esc(n)}</option>`).join('')}</select>
     <p class="hint">${$t`Il s’affiche avec ton nom. Beaucoup de titres se gagnent en jeu : le jeu peut refuser un titre que tu n’as pas encore obtenu.`}</p></div>
    ${zones(a).map(z=>{const p=portee(a,z),T=p?.[3]||[],C=[...z[3],...(p?.[4]||[])];return`<div class="sbox"><div class="sh"><h2>${$t(ZONES[z[0]])}</h2></div>
@@ -723,7 +725,7 @@ async function dApparence(){
     ${T.map((k,j)=>`<div class="chp"><label for="ax_${k}">${T.length>1?$t`Motif ${j+1}`:$t`Motif`}</label><select id="ax_${k}" data-ax="${k}">${PAR.tex[k].map(([o,n],i)=>`<option value="${o}" ${o===a.t[k]?'selected':''}>${esc(n<0?$t`Motif ${i+1}`:TXT[n])}</option>`).join('')}</select></div>`).join('')}
     ${C.length?`<div class="tns">${couleurs(C)}</div>`:''}${z[0]==='BACKPACK'&&a.g.some(x=>/^CAPE_(?!NULL)/.test(x))?`<p class="hint">${$t`Avec une cape, le jeu remplace le sac à dos par un petit propulseur.`}</p>`:''}</div>`}).join('')}</div>
    ${manque.length?`<p class="hint">${$t`Cette tenue contient des pièces que tu n’as pas encore. Elles seront débloquées à l’enregistrement : ${manque.map(x=>obj(x)[0]).join(', ')}.`}</p>`:''}`;
-  apercuP();
+  dAvatar();apercuP();
 }
 
 /* ---- Compagnons et œufs ---- */
@@ -807,16 +809,31 @@ async function dApropos(){
     <div class="sbox"><h2>${$t`Merci à NMSE`}</h2><p>${$t`Lire et écrire correctement les sauvegardes de No Man’s Sky, c’est le plus difficile, et ce travail est celui de vectorcmdr. Un immense merci pour l’avoir fait, et pour l’avoir partagé.`}</p>
      <div class="liens">${lien(GH+'vectorcmdr/NMSE','NMSE (No Man’s Save Editor)')}${lien(GH+'vectorcmdr',$t`Profil GitHub de vectorcmdr`)}</div></div>
     <div class="sbox"><h2>${$t`Liens utiles`}</h2><div class="liens">${lien(DEPOT+'/issues',$t`Signaler un problème`)}${lien(DEPOT+'/blob/main/'+lisez,$t`Mode d’emploi`)}${lien(DEPOT+'/releases/latest',$t`Dernière version`)}${lien(DEPOT,$t`Code source`)}${lien(DEPOT+'/blob/main/LICENSE',$t`Licence AGPL v3`)}</div>
-     <h3>${$t`Mon autre outil`}</h3><div class="liens">${lien(AUTRE+'/releases/latest','Startuner',$t`Un menu de réglages pour tes mods.`)}</div></div>
+     <h3>${$t`La suite d’outils`}</h3><div class="liens">${SUITE().map(([,n,d,u])=>lien(u+'/releases/latest',n,d)).join('')}</div></div>
     <div class="sbox"><h2>${$t`Mentions`}</h2><p>${$t`Projet non officiel, sans lien avec Hello Games. No Man’s Sky, ses icônes et ses modèles appartiennent à Hello Games.`}</p>
      <p>${$t`© 2026 Clément Gagnot. L’éditeur est sous licence AGPL v3, comme NMSE.`}</p><p>${$t`Polices : Red Hat Display et Red Hat Text, sous licence SIL Open Font License. 3D : three.js, sous licence MIT.`} ${$t`Icônes : Tabler Icons, sous licence MIT.`}</p></div>`;
 }
-/* L'outil de réglage des mods : ouvert ou ramené devant. S'il est introuvable, on propose sa page. */
-async function outilMods(){
-  let e;try{e=(await api('outil-mods',{})).etat}catch(x){return dire(x.message)}
-  if(e==='lance')dire($t`Startuner s’ouvre.`);
-  if(e==='absent')dialogue($t`Régler tes mods`,`<p>${$t`Startuner change les réglages de tes mods sans que tu aies à ouvrir leurs fichiers. Il est gratuit, mais introuvable sur ce PC.`}</p><p>${$t`Tu l’as déjà ? Mets-le à jour et ouvre-le une fois : ce bouton l’ouvrira ensuite directement.`}</p>`,`<button class="btn" data-a="fermer">${$t`Fermer`}</button><a class="btn go" href="${AUTRE}/releases/latest" target="_blank" rel="noopener">${$t`Télécharger`}</a>`);
+/* ---- La suite Asterhall : nos autres outils, et le profil qu'Asterhall partage avec eux ---- */
+const ASTERHALL='<svg class="i" viewBox="0 0 256 256" aria-hidden="true"><path fill="#23a08c" d="M128 128 22.3 67 128 6z"/><path fill="#12695f" d="M128 128V6l105.7 61z"/><path fill="#4a86cb" d="m128 128 105.7-61v122z"/><path fill="#2a5790" d="m128 128 105.7 61L128 250z"/><path fill="#a86bb9" d="M128 128v122L22.3 189z"/><path fill="#6d4080" d="M128 128 22.3 189V67z"/><path fill="#ffbf3f" d="m128 50 21 57 57 21-57 21-21 57-21-57-57-21 57-21z"/></svg>';
+const SUITE=()=>[['launcher','Asterhall',$t`Installe et met à jour tous nos outils depuis une seule fenêtre.`,GH+'clement669/asterhall'],['mod-settings','Startuner',$t`Un menu de réglages pour tes mods.`,AUTRE],['companion','Stardex',$t`Des guides interactifs sur le jeu, nos mods et nos outils.`,GH+'clement669/stardex']];
+let suite={outils:{},pseudo:'',version:0},avatarSuite='',avatarVu=-1;
+async function lireSuite(){
+  try{const n=await api('suite'),change=JSON.stringify(n)!==JSON.stringify(suite);suite=n;
+    if(!n.version||!n.pseudo){avatarSuite='';avatarVu=-1}
+    else if(n.version!==avatarVu){const r=await fetch('/api/avatar',{headers:{'X-Cle':cle}});if(r.status===200){const f=new FileReader,b=await r.blob();await new Promise((ok,non)=>{f.onload=ok;f.onerror=non;f.readAsDataURL(b)});avatarSuite=f.result;avatarVu=n.version}}
+    if(change&&S&&!$('dlg').open){dMenu();if(page==='apparence')dAvatar()}
+  }catch(e){console.warn(e)}
 }
+async function panneau(){await lireSuite();
+  dialogue($t`La suite d’outils`,`<p>${$t`Chaque outil marche seul. Ensemble, ils s’ouvrent l’un l’autre et partagent ton profil.`}</p><div class="suite">${SUITE().map(([k,n,d,u])=>`<div><span><b>${n}</b><small>${d}</small></span>${suite.outils[k]?`<button class="btn go" data-a="ouvrirOutil" data-v="${k}">${$t`Ouvrir`}</button>`:`<a class="btn" href="${u}/releases/latest" target="_blank" rel="noopener">${$t`Télécharger`}</a>`}</div>`).join('')}</div><p class="hint">${$t`Tu en as déjà un ? Ouvre-le une fois : il apparaîtra ici.`}</p>`,`<button class="btn" data-a="fermer">${$t`Fermer`}</button>`)}
+async function ouvrirOutil(b){const [k,n]=SUITE().find(x=>x[0]===b.dataset.v);$('dlg').close();
+  try{const e=(await api('outil',{role:k})).etat;if(e==='lance')dire($t`${n} s’ouvre.`);if(e==='absent')panneau()}catch(x){dire(x.message)}}
+/* Le choix en bas de la page Apparence : garder cette tenue dans la partie, ou seulement comme avatar. */
+function dAvatar(){const e=$('ap_s');if(!e)return;const la=suite.outils.launcher;
+  e.innerHTML=`<div class="sh"><h2>${$t`Utiliser cette apparence`}</h2></div><div class="line"><button class="btn go" data-a="garderTenue" ${modifs().ordres.length?'':'disabled'}>${$t`Enregistrer dans ma partie`}</button>${la?`<button class="btn" data-a="avatarSuite" ${peuple(S.A)?'':'disabled'}>${$t`Utiliser comme avatar Asterhall`}</button>`:''}</div><p class="hint">${la?$t`L’avatar s’affiche dans nos outils et ne change rien à ta partie. Pour essayer une tenue seulement en avatar, choisis-la ici, puis annule tes changements.`:$t`Avec Asterhall, notre lanceur gratuit, cette apparence peut aussi devenir ton avatar dans tous nos outils.`}</p>`}
+async function avatarAsterhall(){try{await api('avatar',{apparence:S.A});dire($t`Avatar envoyé. Asterhall l’affiche tout de suite, ou à sa prochaine ouverture.`,7000)}catch(e){dire(e.message);lireSuite()}}
+/* Une page demandée par un autre outil : montrée dès qu'une partie est ouverte. */
+function montrerDemandee(){if(!demandee||!S||$('dlg').open)return;const p=demandee;demandee='';if($('p_'+p)&&p!==page)aller(p)}
 async function copierVersion(){const t=`Starwright ${numVersion}, No Man's Sky ${JEU_TESTE}`;try{await navigator.clipboard.writeText(t);dire($t`Copié : ${t}`)}catch{dire(t,9000)}}
 
 async function installerMaj(){
@@ -1361,7 +1378,7 @@ const act={
   annuler(){if(!passe.length)return;if(page==='atelier'){AT.pose=null;AT.ids=null;AT.sel=[]}if(plan){plan=null}else garderLieu(()=>{futur.push(S);S=passe.pop()});sel=null;edite=-1;dessiner()},
   retablir(){if(!futur.length)return;if(page==='atelier'){AT.pose=null;AT.ids=null;AT.sel=[]}plan=null;garderLieu(()=>{passe.push(S);S=futur.pop()});sel=null;edite=-1;dessiner()},revoir,fermer,ecrire,installerMaj,quitter(){hote.postMessage('fin')},
   chercherMaj(){maj=null;majErr='';dessiner();chercherMaj()},
-  copierVersion,outilMods,
+  copierVersion,panneau,ouvrirOutil,garderTenue(b){act.revoir(b)},avatarSuite:avatarAsterhall,
   sansnom(){edite=-1;dessiner()},
   async nomhasard(b){const n=+b.dataset.n;if(edite!==n){edite=n;dessiner()}await proposer('nam',genreNom(S.L[n]));$('nam')?.focus()},
   async nomFregate(){await proposer('fnom','fregate');if($('fnomok'))$('fnomok').hidden=false},fnomok(){const v=$('fnom').value.trim();if(!v)return dire($t`Il faut un nom.`);if(v!==S.F[fr].nom)change(()=>S.F[fr].nom=v);else dFregates()},
@@ -1594,6 +1611,6 @@ if(hote){
 }
 addEventListener('beforeunload',e=>{if(!hote&&S&&modifs().ordres.length)e.preventDefault()});
 // Cette connexion reste ouverte tant que la fenêtre l'est : elle dit à l'éditeur quand s'arrêter.
-(async()=>{for(;;){try{const r=await fetch('/api/presence',{headers:{'X-Cle':cle}});const l=r.body.getReader();while(!(await l.read()).done);}catch{}await new Promise(r=>setTimeout(r,1500))}})();
-demarrer();chercherMaj();
+(async()=>{for(;;){try{const r=await fetch('/api/presence',{headers:{'X-Cle':cle}});const l=r.body.pipeThrough(new TextDecoderStream()).getReader();for(let m;!(m=await l.read()).done;){const x=m.value.trim().split('\n').pop();if(x){demandee=x;montrerDemandee()}}}catch{}await new Promise(r=>setTimeout(r,1500))}})();
+demarrer();chercherMaj();lireSuite();
 }
