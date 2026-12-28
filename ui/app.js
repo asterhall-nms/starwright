@@ -197,7 +197,7 @@ function dEntete(){
   $('btmaj').hidden=$('btreg').hidden=false;$('btmaj').classList.toggle('neuf',n);$('btmaj').title=t;$('btmaj').setAttribute('aria-label',t);
   $('btmaj').innerHTML=ico('maj')+`<span>${n?$t`Mise à jour`:$t`Mises à jour`}</span>`;$('btreg').innerHTML=ico('reglages');$('btreg').title=$t`Paramètres`;$('btreg').setAttribute('aria-label',$t`Paramètres`);
   for(const [k,p] of[['btmaj','version'],['btreg','apropos'],['btcop','copies']])$(k).classList.toggle('ici',page===p);
-  $('btcop').innerHTML=ico('copies');$('btcop').setAttribute('aria-label',$t`Copies de sécurité`);$('btcop').dataset.bulle=$t`Copies de sécurité`+'\n'+$t`Une copie est faite avant chaque enregistrement.`;
+  dProfil();$('btcop').innerHTML=ico('copies');$('btcop').setAttribute('aria-label',$t`Copies de sécurité`);$('btcop').dataset.bulle=$t`Copies de sécurité`+'\n'+$t`Une copie est faite avant chaque enregistrement.`;
   if(n&&majVue!==maj.derniere&&page!=='version'){majVue=maj.derniere;dire($t`La version ${esc(maj.derniere)} est disponible : clique sur « Mise à jour », en haut de la fenêtre.`,9000)}
 }
 /* Clair, sombre, ou automatique : l'éditeur suit alors Windows. */
@@ -821,9 +821,13 @@ async function lireSuite(){
   try{const n=await api('suite'),change=JSON.stringify(n)!==JSON.stringify(suite);suite=n;
     if(!n.version||!n.pseudo){avatarSuite='';avatarVu=-1}
     else if(n.version!==avatarVu){const r=await fetch('/api/avatar',{headers:{'X-Cle':cle}});if(r.status===200){const f=new FileReader,b=await r.blob();await new Promise((ok,non)=>{f.onload=ok;f.onerror=non;f.readAsDataURL(b)});avatarSuite=f.result;avatarVu=n.version}}
+    if(change)dProfil();
     if(change&&S&&!$('dlg').open){dMenu();if(page==='apparence')dAvatar()}
   }catch(e){console.warn(e)}
 }
+/* L'avatar dans l'en-tête ouvre le profil dans Asterhall. Sans Asterhall, il n'y en a pas. */
+function dProfil(){const b=$('btmoi');b.hidden=!avatarSuite;b.innerHTML=avatarSuite?`<img src="${avatarSuite}" alt="">`:'';b.title=[suite.pseudo,$t`Ton profil Asterhall`].filter(Boolean).join(', ');b.setAttribute('aria-label',b.title)}
+async function profil(){try{if((await api('profil',{})).etat==='absent')lireSuite()}catch(e){dire(e.message)}}
 async function panneau(){await lireSuite();
   dialogue($t`La suite d’outils`,`<p>${$t`Chaque outil marche seul. Ensemble, ils s’ouvrent l’un l’autre et partagent ton profil.`}</p><div class="suite">${SUITE().map(([k,n,d,u])=>`<div><span><b>${n}</b><small>${d}</small></span>${suite.outils[k]?`<button class="btn go" data-a="ouvrirOutil" data-v="${k}">${$t`Ouvrir`}</button>`:`<a class="btn" href="${u}/releases/latest" target="_blank" rel="noopener">${$t`Télécharger`}</a>`}</div>`).join('')}</div><p class="hint">${$t`Tu en as déjà un ? Ouvre-le une fois : il apparaîtra ici.`}</p>`,`<button class="btn" data-a="fermer">${$t`Fermer`}</button>`)}
 async function ouvrirOutil(b){const [k,n]=SUITE().find(x=>x[0]===b.dataset.v);$('dlg').close();
@@ -1378,7 +1382,7 @@ const act={
   annuler(){if(!passe.length)return;if(page==='atelier'){AT.pose=null;AT.ids=null;AT.sel=[]}if(plan){plan=null}else garderLieu(()=>{futur.push(S);S=passe.pop()});sel=null;edite=-1;dessiner()},
   retablir(){if(!futur.length)return;if(page==='atelier'){AT.pose=null;AT.ids=null;AT.sel=[]}plan=null;garderLieu(()=>{passe.push(S);S=futur.pop()});sel=null;edite=-1;dessiner()},revoir,fermer,ecrire,installerMaj,quitter(){hote.postMessage('fin')},
   chercherMaj(){maj=null;majErr='';dessiner();chercherMaj()},
-  copierVersion,panneau,ouvrirOutil,garderTenue(b){act.revoir(b)},avatarSuite:avatarAsterhall,
+  copierVersion,panneau,profil,ouvrirOutil,garderTenue(b){act.revoir(b)},avatarSuite:avatarAsterhall,
   sansnom(){edite=-1;dessiner()},
   async nomhasard(b){const n=+b.dataset.n;if(edite!==n){edite=n;dessiner()}await proposer('nam',genreNom(S.L[n]));$('nam')?.focus()},
   async nomFregate(){await proposer('fnom','fregate');if($('fnomok'))$('fnomok').hidden=false},fnomok(){const v=$('fnom').value.trim();if(!v)return dire($t`Il faut un nom.`);if(v!==S.F[fr].nom)change(()=>S.F[fr].nom=v);else dFregates()},

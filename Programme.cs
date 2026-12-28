@@ -197,6 +197,7 @@ app.MapPost("/api/avatar", async (HttpRequest r) =>
     if (a.ValueKind != JsonValueKind.Object || t.Length > 1 << 16) throw new Refus("Cette apparence est illisible.");
     lock (verrou) Liaison.Proposer(t); return Json("{}");
 });
+app.MapPost("/api/profil", () => { lock (verrou) return Json("{\"etat\":\"" + Liaison.Ouvrir("launcher", "profil") + "\"}"); });
 app.MapPost("/api/outil", async (HttpRequest r) => { using var q = await JsonDocument.ParseAsync(r.Body); string role = q.RootElement.GetProperty("role").GetString() ?? ""; lock (verrou) return Json("{\"etat\":\"" + Liaison.Ouvrir(role) + "\"}"); });
 app.MapGet("/api/ici", () => Json($"{{\"actuelle\":\"{MiseAJour.Version}\"}}"));
 app.MapPost("/api/version", async (HttpContext x) =>
