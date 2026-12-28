@@ -64,6 +64,18 @@ Garde le dossier `donnees` à côté de l'application : il contient les icônes 
 - **Rien de ta partie n'est envoyé.** Il ne va sur Internet que pour chercher ses mises à jour sur GitHub.
 - **Pour le supprimer**, efface son dossier. Tes copies de sécurité restent dans Documents tant que tu ne les effaces pas.
 
+## Vérifier ton téléchargement
+
+Les versions publiées après la 1.2.0 portent une **attestation GitHub**. C'est une preuve d'origine : elle montre que GitHub a fabriqué le fichier à partir du code de cette page, et que personne ne l'a modifié depuis. Elle ne dit pas que le programme est sans défaut ni sans danger : pour en juger, le code est ici, ouvert à la lecture.
+
+C'est facultatif. Pour vérifier, installe [GitHub CLI](https://cli.github.com), un outil gratuit de GitHub, et connecte-toi avec `gh auth login`. Puis ouvre un terminal dans le dossier du téléchargement et tape :
+
+```
+gh attestation verify Starwright.zip --repo clement669/nms-save-editor
+```
+
+Si le fichier est bien celui d'origine, la commande affiche `Verification succeeded!`. La même commande marche avec `EditeurSauvegardeNMS.exe`, le programme contenu dans l'archive. Toutes les attestations sont aussi [listées sur GitHub](https://github.com/clement669/nms-save-editor/attestations).
+
 ## Bon à savoir
 
 - Il fonctionne avec la version Steam, sur Windows. Pour une autre plateforme, utilise NMSE, plus bas.
