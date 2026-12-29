@@ -14,7 +14,7 @@ ok('version',t.includes('Starwright '+version));ok('auteur',t.includes('Créé p
 ok('phrases choisies',t.includes('Testé avec la version 7.16 de No Man’s Sky. Code relu et retesté conjointement par le développeur lui-même ainsi que par l’IA Claude (Opus 5.6) en complément.')&&t.includes('Une copie de ta sauvegarde est faite avant chaque enregistrement. Starwright est fourni sans garantie.'));
 ok('non officiel',/sans lien avec Hello Games/.test(t));ok('textes propres',!/undefined|NaN|\$\{/.test(t));
 const l=await p.locator('#apr_c a').evaluateAll(a=>a.map(x=>[x.href,x.target,x.rel]));
-ok('liens',l.length===10&&l.every(x=>x[0].startsWith('https://github.com/')&&x[1]==='_blank'&&x[2]==='noopener')&&l.some(x=>x[0].endsWith('/README.fr.md')));
+ok('liens',l.length===11&&l.every(x=>x[0].startsWith('https://github.com/')&&x[1]==='_blank'&&x[2]==='noopener')&&l.some(x=>x[0].endsWith('/README.fr.md')));
 await p.click('[data-a=copierVersion]');await p.waitForTimeout(200);ok('version copiée',(await p.evaluate(()=>navigator.clipboard.readText()))===`Starwright ${version}, No Man's Sky 7.16`);
 await p.screenshot({path:'/tmp/apropos.png'});await p.setViewportSize({width:700,height:880});ok('pas de débordement',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.getElementById('main').scrollWidth<=document.getElementById('main').clientWidth));await p.screenshot({path:'/tmp/apropos2.png'});await p.setViewportSize({width:1360,height:880});
 await p.click('#nav [data-p=cherche]');await p.fill('#qo','licence');ok('page trouvée par la recherche',/À propos/.test(await p.innerText('#respg')));

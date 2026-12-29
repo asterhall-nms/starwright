@@ -6,7 +6,7 @@ namespace Editeur;
 /// <summary>Les préférences de l'interface, une par fichier. Aucune ne touche une sauvegarde.</summary>
 sealed class Reglages(string dossier)
 {
-    static readonly string[] Memoires = ["raccourcis", "favoris", "conseils", "bilan"];
+    static readonly string[] Memoires = ["raccourcis", "favoris", "conseils", "bilan", "bandeau"];
     readonly Lock _verrou = new();
 
     /// <summary>

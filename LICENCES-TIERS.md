@@ -12,6 +12,7 @@ No Man's Sky, its texts, icons and models belong to Hello Games, which is not af
 | nms-core 0.3.0 (noms des galaxies que le jeu n'écrit pas) | Auteurs de nms-core | MIT ou Apache 2.0, prise ici sous MIT |
 | Red Hat Display, Red Hat Text | Copyright 2021 The Red Hat Project Authors (https://github.com/RedHatOfficial/RedHatFont) | SIL Open Font License 1.1 |
 | Table des noms de champs de MBINCompiler, non modifiée (`mapping.json`, dans `donnees/moteur.zip`) | https://github.com/monkeyman192/MBINCompiler | LGPL 3 |
+| Pi, bonus des modules numérotés (https://github.com/zencq/pi). Modifiées ici : valeurs arrondies, noms retirés, 31 modules ajoutés par déduction / Changes: values rounded, names removed, 31 modules added by deduction | zencq | Données sous CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ |
 | Microsoft Edge WebView2 SDK 1.0.3351.48 | Copyright (C) Microsoft Corporation | Licence de Microsoft, plus bas |
 
 ## MIT

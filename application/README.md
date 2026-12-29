@@ -10,9 +10,9 @@ L'interface de Starwright 1.2.0, branchée sur le moteur de ce dépôt et sur de
 |---|---|
 | `src/` | Le programme : serveur local (`Serveur.cs`), lien avec le moteur (`Partages.cs`), réglages, fenêtre Windows |
 | `ui/` | La page, reprise de la V1 |
-| `genere/` | Données de la page, produites par `outils/convertir.py`. Ne pas modifier à la main |
+| `genere/` | Données de la page, produites par `outils/convertir.py` et `outils/modules.py`. Ne pas modifier à la main |
 | `modeles/` | Modèles 3D et textures |
-| `essais/` | Essais de page. `v2.js`, `simples.js`, `rangement.js` (inventaires), `collection.js` (vaisseaux, outils, flotte), `assemblage.js` (corvettes) et `progression.js` couvrent ce qui est prêt ; les autres sont ceux de la V1 |
+| `essais/` | Essais de page. `v2.js`, `simples.js`, `rangement.js` (inventaires), `collection.js` (vaisseaux, outils, flotte), `assemblage.js` (corvettes), `progression.js`, `bonus.js` (glissières au-delà des limites, bonus des modules) et `bandeau.js` (bandeau rétractable) couvrent ce qui est prêt ; les autres sont ceux de la V1 |
 
 ## Construire
 
@@ -32,6 +32,7 @@ Aucune vraie sauvegarde dans ce dépôt : les essais partent d'une partie invent
     APPLI=<programme> node application/essais/collection.js dossier
     APPLI=<programme> node application/essais/assemblage.js dossier
     APPLI=<programme> node application/essais/progression.js dossier
+    APPLI=<programme> node application/essais/bonus.js dossier
 
 ## Brancher un nouvel ordre du moteur
 
@@ -43,6 +44,7 @@ Un ordre ajouté à `Ordres` dans le moteur (`src/Moteur/Ordres.cs`) suffit côt
     python3 outils/catalogue.py <donnees-v2> donnees/objets.json             # le catalogue du moteur
     python3 outils/apparences.py <donnees-v2> donnees/apparences.json         # pièces et frégates, pour le moteur
     python3 outils/progression.py <donnees-v2> application/genere donnees/progression.json   # après convertir.py
+    python3 application/outils/modules.py <donnees> <pi> application/genere     # bonus des modules, si zencq/pi a suivi la mise à jour
 
 `genere/corvette.json` réunit les règles de pose (`outils/corvette-regles.json`, tirées des scènes du jeu) et la liste des pièces. Le convertisseur s'arrête si le module d'une pièce a changé dans le jeu : il faut alors refaire les règles.
 
@@ -57,6 +59,19 @@ Nos images des pièces que le jeu a laissées sans icône sont dans `outils/nos-
 - Trois textes déjà changés dans la copie nettoyée, traduits en 15 langues.
 
 - Spiderbrain : le jeu ne le décrit pas. La description est la nôtre et le dit (`outils/nos-descriptions.json`, 16 langues).
+
+## Caractéristiques au-delà des limites, et bonus des modules (2.1)
+
+**Les glissières.** Un trait marque la limite du jeu ; au-delà, la couleur va du vert au rouge. **Pour changer un maximum : la table `BOUTS`, dans `ui/app.js`.** La case à côté accepte toujours jusqu'à 999, le plafond du moteur (`FixerStats`). « Mettre au max » s'arrête à la limite du jeu.
+
+Outils et vaisseaux : ces maximums sont les plus grandes valeurs vues dans une partie enregistrée par la version actuelle du jeu. Leur effet en jeu n'a pas été essayé. Cargo : aucune valeur vue au-delà de la limite, 200 % est un choix prudent.
+
+**Les bonus.** La sauvegarde ne garde que le numéro d'un module ; le jeu en tire les bonus. `outils/modules.py` prépare la table des 100 000 numéros de chaque module à partir de zencq/pi, après avoir contrôlé ses bornes avec celles du jeu. Les modules de même forme font les mêmes tirages : ils partagent un fichier de `genere/tirages`, ce qui divise le poids par deux sans rien perdre. La page ne lit que ceux dont elle a besoin (`ui/bonus.js`). Changer les bonus, c'est remplacer le module par le même avec un autre numéro : aucun ordre nouveau pour le moteur.
+
+- 31 modules de corvette manquent dans pi. Leurs bonus sont déduits de modules qui font les mêmes tirages ; la règle est contrôlée à chaque passage sur les modules que pi connaît. Où rien ne permet de déduire, la page montre les bornes. Aucun n'a été comparé au jeu.
+- Les modules `CV_` sont montrés sans pouvoir être réglés : ils viennent des pièces, et aucune sauvegarde lue n'en contient avec un numéro.
+- Deux modules identiques ne reçoivent jamais le même numéro. Nous ne savons pas si le jeu l'accepterait.
+- Le total affiché par le jeu n'est pas calculé : la règle des cases voisines et surchargées n'est pas connue.
 
 ## Inventaires : là où le moteur est plus strict que la V1
 
@@ -102,9 +117,10 @@ Au premier lancement, les réglages de la V1 (langue, thème, raccourcis, favori
 
 ## Mises à jour et sortie
 
-- `src/Identite.cs` : le dépôt où l'application cherche ses versions, et le nom sous lequel les autres outils la trouvent. C'est le seul endroit à changer.
+- `src/Identite.cs` : le dépôt où l'application cherche ses versions, et le nom sous lequel les autres outils la trouvent. 
 - `outils/paquet.js` fait l'archive à publier. Le programme s'y appelle `Starwright.exe` : c'est un nom que la V1 et Asterhall acceptent. Sur le PC, il garde le nom choisi par le joueur.
 - `.github/workflows/publier.yml` se lance à la main seulement, sur un dépôt public, après `outils/verifier-sortie.js`. Il refait tous les essais, atteste l'archive essayée, puis la publie, par défaut comme version d'essai.
+- L'application interroge le seul dépôt `Depot` de `Identite.cs`. Elle n'accepte d'archive que des dépôts de la liste `Depots` : nouvelle et ancienne adresses. La 2.0.0 et les versions d'avant n'acceptent que `clement669/nms-save-editor` : après le déménagement, il faut télécharger la 2.1 à la main une fois. Si le dépôt change de nom : `Depot`, les deux modes d'emploi des joueurs (contrôlés par `verifier-sortie.js`), et `AUTRE` et `SUITE` dans `ui/app.js` pour les autres outils.
 - Essais : `essais/maj.js` (faux GitHub), `essais/reglages.js`, `essais/windows.js` (vraie fenêtre, autres outils). Hors de Windows, `maj.js` demande un programme en un seul fichier :
 
       dotnet publish application/src -c Release -r linux-x64 --self-contained -p:PublishSingleFile=true -o pub
@@ -112,6 +128,10 @@ Au premier lancement, les réglages de la V1 (langue, thème, raccourcis, favori
       APPLI=$PWD/pub/StarwrightV2 SUIVANTE=$PWD/suivante node application/essais/maj.js dossier
 
 Différences voulues avec la V1 : quand GitHub ne donne pas de réponse utile (rien de publié, ou une version plus récente sans archive), la page dit que la recherche a échoué. La V1 disait « L'éditeur est à jour ».
+
+## Bandeau rétractable (2.1)
+
+`ui/bandeau.js` et `ui/bandeau.css` sont communs à nos logiciels : le modèle et son mode d'emploi sont dans les fichiers du projet, `charte-graphique/bandeau/`. Une correction se fait ici puis se recopie là-bas. Ce qui est propre à Starwright est ailleurs : `decrireMenu` dans `ui/app.js` et la fin de `ui/style.css`. Le choix du joueur est gardé dans le réglage `bandeau`.
 
 ## Cohabitation avec la V1
 

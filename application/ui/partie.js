@@ -297,6 +297,9 @@ function changements(A,B,inf){
       v.a.forEach((s,i)=>{if(!s)return;if(s.de==null)return plus.push(s);if(s.dou)return range(recus,s.dou,s);const [x,e]=av.get(s.de);av.delete(s.de);if(s.repare)rep++;if(xy(i)+''!==e)bouge++;if(x.q!==s.q&&!estR(s))q.push(`${obj(s.id)[0]} ${nb(x.q)} → ${nb(s.q)}`)});
       const nommer=l=>{const m=new Map;l.forEach(s=>{const n=obj(s.id)[0]+(obj(s.id)[2]?' '+obj(s.id)[2]:'')+(s.q>1?' × '+nb(s.q):'');m.set(n,(m.get(n)||0)+1)});return[...m].map(([n,k])=>n+(k>1?` ${$t`(${k} fois)`}`:'')).join(', ')};
       const moins=[...av.values()].map(x=>x[0]).filter(s=>{const w=partis.get(v.ou+'/'+s.de);if(w)range(envois,w,s);return!w&&!estR(s)});
+      // Un module dont on a choisi les bonus est remplacé par le même : c'est ainsi qu'on le raconte.
+      const regles=[];for(let k=plus.length;k--;)if(plus[k].regle){const m=moins.findIndex(s=>s.id===plus[k].id);if(m>=0){regles.push(plus.splice(k,1)[0]);moins.splice(m,1)}}
+      if(regles.length)t.push(p+`${$t`bonus choisis :`} `+nommer(regles));
       for(const [w,l] of recus)t.push($t`${p}reçu de ${lieux.get(w).n} : ${nommer(l)}`);for(const [w,l] of envois)t.push($t`${p}envoyé vers ${lieux.get(w).n} : ${nommer(l)}`);
       if(plus.length)t.push(p+`${$t`ajout de`} `+nommer(plus));if(moins.length)t.push(p+`${$t`retrait de`} `+nommer(moins));if(q.length)t.push(p+`${$t`quantités :`} `+q.join(', '));if(R.size)t.push(p+$p([...R.values()].reduce((x,y)=>x+y,0),$q`pile réunie`,$q`piles réunies`));if(rep)t.push(p+$p(rep,$q`technologie réparée`,$q`technologies réparées`));if(bouge)t.push(p+$p(bouge,$q`objet déplacé`,$q`objets déplacés`));
       if(v.w!==u.w||v.h!==u.h)t.push($t`${p}taille ${u.w} × ${u.h} → ${v.w} × ${v.h}`);

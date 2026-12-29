@@ -8,7 +8,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>StarwrightV2</AssemblyName>
     <RootNamespace>Editeur</RootNamespace>
-    <Version>2.0.0</Version>
+    <Version>2.1.0</Version>
     <SatelliteResourceLanguages>fr</SatelliteResourceLanguages>
     <!-- Le moteur est à la racine du dépôt. -->
     <Moteur Condition="'$(Moteur)' == ''">$(MSBuildThisFileDirectory)..\..</Moteur>

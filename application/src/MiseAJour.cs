@@ -17,7 +17,9 @@ public static partial class MiseAJour
     // Les essais remplacent GitHub par un serveur local. Toute autre adresse est ignorée.
     static readonly string? Essai = Environment.GetEnvironmentVariable("EDITEUR_ESSAI_MAJ") is { } e && e.StartsWith("http://127.0.0.1:") ? e : null;
     static string Api => Essai ?? "https://api.github.com";
-    static string Telechargements => (Essai ?? "https://github.com") + "/" + Identite.Depot + "/releases/download/";
+    // L'adresse doit déjà être sous sa forme la plus simple : un « .. », même codé, sortirait du dépôt.
+    static bool Permise(string url) => Uri.TryCreate(url, UriKind.Absolute, out var u) && u.AbsoluteUri == url && url.EndsWith(".zip", StringComparison.Ordinal)
+        && Identite.Depots.Any(d => url.StartsWith((Essai ?? "https://github.com") + "/" + d + "/releases/download/", StringComparison.Ordinal));
 
     [GeneratedRegex(@"^v?(\d{1,5})\.(\d{1,5})\.(\d{1,5})$")] private static partial Regex Numero();
     // Seuls ces fichiers sont remplacés : l'archive ne peut rien écrire ailleurs. Le programme peut changer de nom dans l'archive, il garde le sien sur le PC.
@@ -39,7 +41,7 @@ public static partial class MiseAJour
             foreach (var a in o.GetProperty("assets").EnumerateArray())
             {
                 string url = a.GetProperty("browser_download_url").GetString() ?? "", empreinte = a.TryGetProperty("digest", out var d) ? d.GetString() ?? "" : "";
-                if (url.StartsWith(Telechargements) && url.EndsWith(".zip"))
+                if (Permise(url))
                     return new(v.ToString(3), o.TryGetProperty("body", out var n) ? n.GetString() ?? "" : "", v > System.Version.Parse(Version), url, empreinte, a.GetProperty("size").GetInt64());
             }
             // Une version plus récente sans archive : sa publication n'est pas finie, ou elle a échoué.

@@ -8,12 +8,12 @@
 
 Modifie ta partie depuis une interface claire, avec une copie de sécurité avant chaque enregistrement.
 
-**[Télécharger la dernière version](https://github.com/clement669/nms-save-editor/releases/latest)** (Windows, gratuit, sans installation)
+**[Télécharger la dernière version](https://github.com/asterhall-nms/starwright/releases/latest)** (Windows, gratuit, sans installation)
 
 ## Ce qu'il fait
 
 - **Inventaires** : ajouter, déplacer, trier et réparer des objets, ouvrir des cases, placer les modules au mieux.
-- **Vaisseaux et multi-outils** : nom, classe, caractéristiques, forme. Construis-en un pièce par pièce, avec un aperçu en 3D.
+- **Vaisseaux et multi-outils** : nom, classe, caractéristiques, bonus des modules, forme. Construis-en un pièce par pièce, avec un aperçu en 3D.
 - **Corvettes** : un atelier en 3D pour les assembler, les peindre et les aménager.
 - **Cargo, frégates et escadron** : tout ce qui compose ta flotte.
 - **Progression** : monnaies, réputations, technologies, recettes, mots, récompenses, missions bloquées.
@@ -39,7 +39,7 @@ L'application existe en 16 langues.
 
 - Seule la version Steam du jeu est prise en charge.
 - Tu utilisais déjà Starwright 1 ? Tes réglages sont repris au premier lancement, et tes copies de sécurité restent utilisables.
-- Starwright marche seul. Avec [Asterhall](https://github.com/clement669/asterhall), il s'ouvre à côté de nos autres outils et partage ton pseudo et ton avatar.
+- Starwright marche seul. Avec [Asterhall](https://github.com/asterhall-nms/asterhall), il s'ouvre à côté de nos autres outils et partage ton pseudo et ton avatar.
 
 ## Vérifier ton téléchargement
 
@@ -48,7 +48,7 @@ Chaque version porte une **attestation GitHub**. C'est une preuve d'origine : el
 C'est facultatif. Installe [GitHub CLI](https://cli.github.com), connecte-toi avec `gh auth login`, ouvre un terminal dans le dossier du téléchargement et tape :
 
 ```
-gh attestation verify Starwright.zip --repo clement669/nms-save-editor
+gh attestation verify Starwright.zip --repo asterhall-nms/starwright
 ```
 
 Si le fichier est bien celui d'origine, la commande affiche `Verification succeeded!`. Elle marche aussi avec `Starwright.exe`.

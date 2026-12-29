@@ -8,12 +8,12 @@
 
 Edit your save from a clear interface, with a backup before every write.
 
-**[Download the latest version](https://github.com/clement669/nms-save-editor/releases/latest)** (Windows, free, nothing to install)
+**[Download the latest version](https://github.com/asterhall-nms/starwright/releases/latest)** (Windows, free, nothing to install)
 
 ## What it does
 
 - **Inventories**: add, move, sort and repair items, open slots, place modules in the best spots.
-- **Ships and multi-tools**: name, class, stats, shape. Build one part by part, with a 3D preview.
+- **Ships and multi-tools**: name, class, stats, module bonuses, shape. Build one part by part, with a 3D preview.
 - **Corvettes**: a 3D workshop to assemble, paint and furnish them.
 - **Freighter, frigates and squadron**: everything in your fleet.
 - **Progress**: currencies, standings, technologies, recipes, words, rewards, stuck missions.
@@ -39,7 +39,7 @@ The app is available in 16 languages.
 
 - Only the Steam version of the game is supported.
 - Already using Starwright 1? Your settings are carried over on first launch, and your backups still work.
-- Starwright works on its own. With [Asterhall](https://github.com/clement669/asterhall), it opens alongside our other tools and shares your nickname and avatar.
+- Starwright works on its own. With [Asterhall](https://github.com/asterhall-nms/asterhall), it opens alongside our other tools and shares your nickname and avatar.
 
 ## Check your download
 
@@ -48,7 +48,7 @@ Every version carries a **GitHub attestation**. It is a proof of origin: it show
 This is optional. Install [GitHub CLI](https://cli.github.com), sign in with `gh auth login`, open a terminal in the download folder and type:
 
 ```
-gh attestation verify Starwright.zip --repo clement669/nms-save-editor
+gh attestation verify Starwright.zip --repo asterhall-nms/starwright
 ```
 
 If the file is the original one, the command shows `Verification succeeded!`. It also works with `Starwright.exe`.

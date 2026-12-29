@@ -1,0 +1,62 @@
+/* Bandeau de navigation rétractable, commun à nos logiciels.
+   © 2026 Clément Gagnot. PolyForm Noncommercial 1.0.0. Mode d'emploi : charte-graphique/bandeau/LISEZMOI.md */
+.bandeau{
+  --b-large:252px;                      /* largeur ouverte */
+  --b-mince:62px;                       /* largeur réduite : 2 × (marge du bandeau + marge du bouton) + icône, pour que les icônes ne bougent pas */
+  --b-duree:.3s;--b-allure:cubic-bezier(.4,0,.1,1);
+  position:relative;width:var(--b-large);min-height:0;min-width:0;flex:none;box-sizing:border-box}
+.bandeau>nav{height:100%;box-sizing:border-box;overflow:hidden auto}
+.bandeau svg{pointer-events:none}         /* le bouton entier reçoit la souris, même quand on y dépose un objet */
+.bandeau.mince{width:var(--b-mince)}
+.bandeau.bouge{transition:width var(--b-duree) var(--b-allure);interpolate-size:allow-keywords}
+
+/* Ce que l'application marque dans son menu :
+   b-texte = s'efface une fois réduit ; b-pli = sous-menu qui se replie ; b-seul = visible seulement une fois réduit */
+.bandeau .b-seul{display:none}
+.bandeau.mince .b-seul{display:flex}
+.bandeau:is(.mince,.bouge) .b-texte{white-space:nowrap}
+.bandeau.mince .b-texte{opacity:0}
+.bandeau.bouge .b-texte{transition:opacity .16s ease .1s}
+.bandeau.bouge.mince .b-texte{transition-delay:0s}
+.bandeau:is(.mince,.bouge) :is(button,a):has(>.b-texte){overflow:hidden}
+.bandeau.mince .b-pli.b-pli{height:0;margin-block:0;overflow:hidden;visibility:hidden}
+.bandeau.bouge .b-pli{overflow:hidden;transition:height var(--b-duree) var(--b-allure),margin var(--b-duree) var(--b-allure),visibility var(--b-duree)}
+
+/* Le chevron, à cheval sur le bord */
+.b-bouton{position:absolute;z-index:4;right:-13px;top:var(--b-haut,37px);width:26px;height:26px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;cursor:pointer;
+  color:var(--b-encre,#dcebe7);background:var(--b-teinte,#123b40);box-shadow:0 0 0 1px #ffffff2e,0 2px 8px #0005;transition:background-color .15s}
+.b-bouton::before{content:"";position:absolute;inset:-4px}
+.b-bouton svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform var(--b-duree) var(--b-allure)}
+.bandeau.mince .b-bouton svg{transform:rotate(180deg)}
+.b-bouton:hover{background:var(--b-survol,#1b4d53)}
+.b-bouton:focus-visible{outline:3px solid var(--b-contour,#f0b23c);outline-offset:2px}
+
+/* Infobulle. Le trait du bas se remplit pendant l'attente, quand un volet va s'ouvrir. */
+.b-bulle{position:fixed;z-index:30;max-width:280px;padding:10px 14px 11px;border-radius:12px;overflow:hidden;pointer-events:none;font-size:14px;line-height:1.4;
+  color:var(--b-encre,#dcebe7);background:color-mix(in srgb,var(--b-teinte,#123b40),#000 34%);box-shadow:0 10px 28px #0007,inset 0 0 0 1px #ffffff26;animation:b-entree .14s ease-out}
+.b-bulle b{display:block;font-size:15px}
+.b-bulle p{margin:3px 0 0;opacity:.82}
+.b-bulle.suite::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:2px;background:var(--b-vif,#7ff5df);transform-origin:left;animation:b-attente var(--b-attente,1.5s) linear both}
+
+/* Volet de verre */
+.b-volet{--b-voile:color-mix(in srgb,var(--b-teinte,#123b40) 72%,transparent);
+  position:fixed;z-index:30;width:max-content;min-width:230px;max-width:min(330px,calc(100vw - 96px));box-sizing:border-box;border-radius:20px;color:var(--b-encre,#dcebe7);color-scheme:dark;
+  background:linear-gradient(var(--lum,135deg),#ffffff1c,#ffffff05 40%,#ffffff00 65%,#ffffff12),var(--b-voile);
+  box-shadow:inset 1.5px 1.5px 2px -1px #ffffff8c,inset -1.5px -1.5px 2px -1px #ffffff52,inset 0 0 14px #ffffff17,0 14px 36px #0006,0 2px 6px #0004;
+  backdrop-filter:blur(6px) var(--lentille,) brightness(.72) saturate(1.7);animation:b-entree .2s cubic-bezier(.2,.8,.2,1)}
+.b-volet::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;
+  background:linear-gradient(var(--lum,135deg),#ffffffd9,#ffffff4d 22%,#ffffff14 48%,#ffffff33 76%,#ffffffa6);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.b-volet::after{content:"";position:absolute;z-index:-1;inset:0 100% 0 -14px}            /* pont entre l'icône et le volet : la souris ne tombe pas dans le vide */
+.b-volet>b{display:block;padding:14px 18px 6px;font-size:16px}
+.b-liste{max-height:min(66vh,560px);overflow:auto;padding:0 8px 10px;scrollbar-width:thin;scrollbar-color:#ffffff59 transparent}
+.b-liste :is(button,a){display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:4px 10px;box-sizing:border-box;border:0;border-radius:10px;background:none;color:inherit;font:inherit;line-height:1.25;text-align:left;text-decoration:none;cursor:pointer}
+.b-liste :is(button,a):hover{background:#ffffff1f}
+.b-liste [aria-current]{background:#ffffff2e;font-weight:650}
+.b-liste :is(button,a):focus-visible{outline:3px solid var(--b-contour,#f0b23c);outline-offset:-3px}
+.b-liste svg{width:18px;height:18px;flex:none}
+.b-volet[hidden],.b-bulle[hidden],.b-bouton[hidden]{display:none}
+
+@keyframes b-entree{from{opacity:0;transform:translateX(-8px)}}
+@keyframes b-attente{from{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){.bandeau.bouge,.bandeau.bouge *,.b-bouton,.b-bouton svg{transition:none!important}.b-bulle,.b-volet{animation:none}.b-bulle.suite::after{display:none}}
+@media(prefers-reduced-transparency:reduce){.b-volet{background:var(--b-teinte,#123b40);backdrop-filter:none}}

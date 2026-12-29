@@ -49,6 +49,10 @@ jobs:
           node application/essais/assemblage.js partie
           if ($LASTEXITCODE) { exit 1 }
           node application/essais/progression.js partie
+          if ($LASTEXITCODE) { exit 1 }
+          node application/essais/bonus.js partie
+          if ($LASTEXITCODE) { exit 1 }
+          node application/essais/bandeau.js partie
 
       - name: Ouvrir la fenêtre
         run: ./application/essais/fenetre.ps1
