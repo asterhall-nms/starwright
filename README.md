@@ -52,7 +52,7 @@ Microsoft Defender may block Starwright, sometimes right at the download. Here i
 **What has happened so far**
 
 - **Startuner 1.16.0** was blocked under the name `Trojan:Win32/Bearfoos.A!ml`. Microsoft examined the file, answered that it is not malware, and removed the detection.
-- **Asterhall 1.0.2** was blocked under the name `Trojan:Script/Wacatac.B!ml`. I found nothing abnormal in the file, and I am submitting it to Microsoft too. Its answer isn't known yet: this page will be updated.
+- **Asterhall 1.0.2** was blocked under the name `Trojan:Script/Wacatac.B!ml`. I found nothing abnormal in the file, and I sent it to Microsoft on December 29, 2026. Its answer isn't known yet: this page will be updated.
 
 Each answer from Microsoft covers only the file it examined, not other versions or other tools.
 
