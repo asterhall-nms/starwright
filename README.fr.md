@@ -28,6 +28,8 @@ L'application existe en 16 langues.
 3. Ouvre `Starwright.exe`. Si Windows affiche un avertissement, choisis « Informations complémentaires », puis « Exécuter quand même » : le programme n'est pas signé.
 4. Fais tes changements, relis le résumé, enregistre, puis lance le jeu.
 
+Ton antivirus bloque le fichier ? [Voici pourquoi, et quoi faire](#si-ton-antivirus-réagit).
+
 ## Tes sauvegardes
 
 - Rien n'est écrit sans ton accord : un résumé montre d'abord ce qui va changer.
@@ -40,6 +42,26 @@ L'application existe en 16 langues.
 - Seule la version Steam du jeu est prise en charge.
 - Tu utilisais déjà Starwright 1 ? Tes réglages sont repris au premier lancement, et tes copies de sécurité restent utilisables.
 - Starwright marche seul. Avec [Asterhall](https://github.com/asterhall-nms/asterhall), il s'ouvre à côté de nos autres outils et partage ton pseudo et ton avatar.
+
+## Si ton antivirus réagit
+
+Microsoft Defender peut bloquer Starwright, parfois dès le téléchargement. Voici pourquoi, et quoi faire.
+
+**Pourquoi ?** Microsoft ne donne pas la raison exacte. La plus probable : nos outils sont récents, encore peu téléchargés et pas signés, car un certificat de signature se paie chaque année. Un antivirus se méfie davantage de ce qu'il connaît mal, et peut se tromper. Chaque nouvelle version est pour lui un fichier inconnu.
+
+**Ce qui s'est passé jusqu'ici**
+
+- **Startuner 1.16.0** a été bloqué sous le nom `Trojan:Win32/Bearfoos.A!ml`. Microsoft a examiné le fichier, a répondu que ce n'est pas un logiciel malveillant et a retiré la détection.
+- **Asterhall 1.0.2** a été bloqué sous le nom `Trojan:Script/Wacatac.B!ml`. Je n'ai rien trouvé d'anormal dans le fichier, et je l'ai envoyé à Microsoft le 29 décembre 2026. Sa réponse n'est pas encore connue : cette page sera mise à jour.
+
+Chaque réponse de Microsoft ne vaut que pour le fichier examiné, pas pour les autres versions ni les autres outils.
+
+**Si cela t'arrive**
+
+1. Garde ton antivirus activé, et n'ouvre pas le fichier bloqué.
+2. Assure-toi qu'il vient bien de [la page de téléchargement officielle](https://github.com/asterhall-nms/starwright/releases/latest).
+3. Si tu as encore le fichier, tu peux [vérifier ton téléchargement](#vérifier-ton-téléchargement). Cela prouve d'où il vient, pas qu'il est sans danger.
+4. [Dis-moi ce que tu as vu](https://github.com/asterhall-nms/starwright/issues), avec le nom exact de l'alerte et la version. Dans le doute, attends la réponse avant d'ouvrir le fichier.
 
 ## Vérifier ton téléchargement
 
