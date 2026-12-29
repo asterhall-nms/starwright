@@ -1,0 +1,38 @@
+{
+ "signature": {
+  "fr": "Description écrite par Starwright : le jeu n’en donne pas.",
+  "en-GB": "Description written by Starwright: the game does not provide one.",
+  "en-US": "Description written by Starwright: the game does not provide one.",
+  "de-DE": "Beschreibung von Starwright: Das Spiel enthält keine.",
+  "es-ES": "Descripción escrita por Starwright: el juego no ofrece ninguna.",
+  "es-419": "Descripción escrita por Starwright: el juego no ofrece ninguna.",
+  "it-IT": "Descrizione scritta da Starwright: il gioco non ne fornisce una.",
+  "nl-NL": "Beschrijving door Starwright: het spel geeft er geen.",
+  "pl-PL": "Opis przygotowany przez Starwright: gra go nie podaje.",
+  "pt-BR": "Descrição escrita pelo Starwright: o jogo não oferece nenhuma.",
+  "pt-PT": "Descrição escrita pelo Starwright: o jogo não fornece nenhuma.",
+  "ru-RU": "Описание составлено Starwright: в игре его нет.",
+  "ja-JP": "Starwrightによる説明文です。ゲーム内に説明はありません。",
+  "ko-KR": "Starwright에서 작성한 설명입니다. 게임에는 설명이 없습니다.",
+  "zh-CN": "本说明由 Starwright 编写：游戏中没有提供说明。",
+  "zh-TW": "本說明由 Starwright 撰寫：遊戲中沒有提供說明。"
+ },
+ "SPIDERBRAIN": {
+  "fr": "Technologie d’exocombinaison qui renforce la protection contre les environnements hostiles.",
+  "en-GB": "Exosuit technology that strengthens protection against hostile environments.",
+  "en-US": "Exosuit technology that strengthens protection against hostile environments.",
+  "de-DE": "Exo-Anzug-Technologie, die den Schutz vor feindlichen Umgebungen verstärkt.",
+  "es-ES": "Tecnología de exotraje que refuerza la protección contra entornos hostiles.",
+  "es-419": "Tecnología de exotraje que refuerza la protección contra entornos hostiles.",
+  "it-IT": "Tecnologia dell’exotuta che rafforza la protezione dagli ambienti ostili.",
+  "nl-NL": "Exopak-technologie die de bescherming tegen vijandige omgevingen versterkt.",
+  "pl-PL": "Technologia egzokombinezonu wzmacniająca ochronę przed wrogim środowiskiem.",
+  "pt-BR": "Tecnologia de exotraje que reforça a proteção contra ambientes hostis.",
+  "pt-PT": "Tecnologia de exotraje que reforça a proteção contra ambientes hostis.",
+  "ru-RU": "Технология экзокостюма, усиливающая защиту от враждебной среды.",
+  "ja-JP": "過酷な環境に対する防護を強化するエクソスーツ用テクノロジー。",
+  "ko-KR": "적대적인 환경에 대한 보호를 강화하는 엑소슈트 기술입니다.",
+  "zh-CN": "强化外骨骼套装对恶劣环境防护能力的科技。",
+  "zh-TW": "提升強化套裝對惡劣環境防護能力的科技。"
+ }
+}

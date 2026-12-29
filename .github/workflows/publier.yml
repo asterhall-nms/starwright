@@ -1,0 +1,63 @@
+name: Publier
+# Ne part jamais tout seul : ni fusion ni envoi ne publie. Il faut le lancer à la main et retaper le numéro de version.
+# Une version d'essai peut partir d'une autre branche : main garde alors le mode d'emploi de la version que les joueurs reçoivent.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Numéro à publier, le même que dans StarwrightV2.csproj
+        required: true
+      essai:
+        description: Version d'essai (les joueurs ne la reçoivent pas en mise à jour)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  pret:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          VERSION: ${{ inputs.version }}
+          ESSAI: ${{ inputs.essai }}
+        run: |
+          [ "$GITHUB_REF" = refs/heads/main ] || [ "$ESSAI" = true ] || { echo "À lancer sur main, sauf pour une version d'essai"; exit 1; }
+          [ "${{ github.event.repository.private }}" = false ] || { echo "Dépôt privé : les joueurs ne verraient pas cette version, et GitHub ne peut pas l'attester"; exit 1; }
+          grep -qF "<Version>$VERSION</Version>" application/src/StarwrightV2.csproj || { echo "Ce numéro n'est pas celui du programme"; exit 1; }
+          node application/outils/verifier-sortie.js
+
+  essais:
+    needs: pret
+    uses: ./.github/workflows/essais.yml
+
+  publier:
+    needs: essais
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      # L'archive même que les essais ont installée.
+      - uses: actions/download-artifact@v4
+        with: { name: Starwright }
+      - run: |
+          if gh release view "v$VERSION" >/dev/null 2>&1; then echo "Version déjà publiée"; exit 1; fi
+          unzip -q Starwright.zip Starwright.exe
+          awk -v h="## $VERSION" '{sub(/\r$/,"")} $0==h{f=1;next} /^## /{f=0} f' NOUVEAUTES.md > notes.txt
+      # Preuve d'origine : relie les fichiers publiés à ce dépôt et à ce commit. Un échec ici ne publie rien.
+      - uses: actions/attest@v4
+        with:
+          subject-path: |
+            Starwright.zip
+            Starwright.exe
+      - env:
+          GENRE: ${{ inputs.essai && '--prerelease' || '--latest' }}
+        run: gh release create "v$VERSION" Starwright.zip --target "$GITHUB_SHA" --title "Starwright $VERSION" --notes-file notes.txt "$GENRE"

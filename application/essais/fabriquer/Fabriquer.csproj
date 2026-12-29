@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Écrit une sauvegarde à partir d'un JSON en noms lisibles, pour les essais de la page. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- Le moteur n'ouvre ses rouages qu'à l'assemblage de ce nom, et la fabrique des essais en a besoin. -->
+    <AssemblyName>Essais</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Moteur\Moteur.csproj" />
+    <Compile Include="..\..\..\tests\Essais\Fabrique.cs;..\..\..\tests\Essais\ChiffreReference.cs" />
+    <None Include="..\..\..\noms\mapping.json" Link="mapping.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
