@@ -1,0 +1,112 @@
+name: Essais
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Essais du moteur
+        run: dotnet test tests/Essais -c Release
+
+      - name: Construire l'application
+        run: dotnet publish application/src -c Release -r win-x64 -o sortie
+
+      - name: Fabriquer une partie inventée
+        run: |
+          dotnet build application/essais/fabriquer -c Release
+          node application/essais/partie-inventee.js partie.json
+          dotnet application/essais/fabriquer/bin/Release/net10.0/Essais.dll partie.json partie
+
+      - name: Lire, enregistrer, refuser, restaurer
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+          NAVIGATEUR: msedge
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          $env:APPLI = "$pwd\sortie\StarwrightV2.exe"
+          node application/essais/v2.js partie
+          if ($LASTEXITCODE) { exit 1 }
+          node application/essais/simples.js partie
+          if ($LASTEXITCODE) { exit 1 }
+          node application/essais/rangement.js partie
+          if ($LASTEXITCODE) { exit 1 }
+          node application/essais/collection.js partie
+          if ($LASTEXITCODE) { exit 1 }
+          node application/essais/assemblage.js partie
+          if ($LASTEXITCODE) { exit 1 }
+          node application/essais/progression.js partie
+
+      - name: Ouvrir la fenêtre
+        run: ./application/essais/fenetre.ps1
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: images
+          path: |
+            fenetre.png
+            arret.png
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StarwrightV2-essai
+          path: sortie
+          retention-days: 14
+
+  # Le paquet tel qu'il serait publié, et sa mise à jour. Rien n'est publié ici.
+  sortie:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Construire cette version, et une suivante inventée
+        run: |
+          dotnet publish application/src -c Release -r win-x64 -o sortie
+          dotnet publish application/src -c Release -r win-x64 -p:Version=9.9.9 -o suivante
+          dotnet build application/essais/fabriquer -c Release
+          node application/essais/partie-inventee.js partie.json
+          dotnet application/essais/fabriquer/bin/Release/net10.0/Essais.dll partie.json partie
+          node application/outils/paquet.js sortie Starwright.zip
+
+      - name: Mettre à jour, refuser, revenir en arrière
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+          NAVIGATEUR: msedge
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          $env:APPLI = "$pwd\sortie\StarwrightV2.exe"
+          $env:SUIVANTE = "$pwd\suivante"
+          node application/essais/maj.js partie
+          if ($LASTEXITCODE) { exit 1 }
+          node application/essais/reglages.js partie
+          if ($LASTEXITCODE) { exit 1 }
+          node application/essais/windows.js partie
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Starwright
+          path: Starwright.zip
+          retention-days: 14
+          compression-level: 0

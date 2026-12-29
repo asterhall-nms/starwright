@@ -1,0 +1,8 @@
+[package]
+name = "lecteur-independant"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+nms-save = "=0.1.0"

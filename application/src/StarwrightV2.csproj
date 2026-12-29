@@ -1,0 +1,75 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>StarwrightV2</AssemblyName>
+    <RootNamespace>Editeur</RootNamespace>
+    <Version>2.0.0</Version>
+    <SatelliteResourceLanguages>fr</SatelliteResourceLanguages>
+    <!-- Le moteur est à la racine du dépôt. -->
+    <Moteur Condition="'$(Moteur)' == ''">$(MSBuildThisFileDirectory)..\..</Moteur>
+    <Modeles Condition="'$(Modeles)' == ''">$(MSBuildThisFileDirectory)..\modeles</Modeles>
+  </PropertyGroup>
+
+  <!-- La version Windows : sa propre fenêtre, sans console. Construite avec -r win-x64. -->
+  <PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('win'))">
+    <OutputType>WinExe</OutputType>
+    <DefineConstants>$(DefineConstants);FENETRE</DefineConstants>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\icone\icone.ico</ApplicationIcon>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+    <!-- Le code de la fenêtre n'existe que dans cette version : il n'y a pas d'autre système à prévenir. -->
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="$(Moteur)\src\Moteur\Moteur.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="$(RuntimeIdentifier.StartsWith('win'))">
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3351.48" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="$(Modeles)\*.zip" Link="donnees\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- WebView2 apporte aussi ses versions WPF et WinForms, inutiles ici. -->
+  <Target Name="SansWpf" AfterTargets="ResolvePackageAssets;ResolveTargetingPackAssets" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="$([System.String]::Copy('%(Filename)').EndsWith('.Wpf')) Or $([System.String]::Copy('%(Filename)').EndsWith('.WinForms'))" />
+    </ItemGroup>
+  </Target>
+  <Target Name="SansNotices" AfterTargets="Publish">
+    <ItemGroup><Notices Include="$(PublishDir)*.xml;$(PublishDir)*.pdb" /></ItemGroup>
+    <Delete Files="@(Notices)" />
+  </Target>
+
+  <!-- Tout ce que la page et le moteur lisent tient dans des archives du dossier « donnees » : MiseAJour.cs n'en remplace pas d'autres. -->
+  <Target Name="Archives" BeforeTargets="AssignTargetPaths">
+    <PropertyGroup><Archives>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)archives\</Archives></PropertyGroup>
+    <ItemGroup>
+      <Page Include="..\ui\**;..\genere\**" />
+      <Noms Include="$(Moteur)\noms\*;$(Moteur)\donnees\objets.json;$(Moteur)\LICENCES-TIERS.md;$(Moteur)\donnees\progression.json" />
+    </ItemGroup>
+    <RemoveDir Directories="$(Archives)" />
+    <Copy SourceFiles="@(Page)" DestinationFiles="@(Page->'$(Archives)page\%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy SourceFiles="@(Noms)" DestinationFolder="$(Archives)moteur" />
+    <ZipDirectory SourceDirectory="$(Archives)page" DestinationFile="$(Archives)page.zip" Overwrite="true" />
+    <ZipDirectory SourceDirectory="$(Archives)moteur" DestinationFile="$(Archives)moteur.zip" Overwrite="true" />
+    <ItemGroup>
+      <None Include="$(Archives)page.zip" Link="donnees\page.zip" CopyToOutputDirectory="PreserveNewest" />
+      <None Include="$(Archives)moteur.zip" Link="donnees\moteur.zip" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+
+</Project>

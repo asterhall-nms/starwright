@@ -1,54 +1,63 @@
 name: Publier
-# Essaie chaque changement sous Windows. Publie une version quand le numéro change dans Editeur.csproj.
+# Ne part jamais tout seul : ni fusion ni envoi ne publie. Il faut le lancer à la main et retaper le numéro de version.
+# Une version d'essai peut partir d'une autre branche : main garde alors le mode d'emploi de la version que les joueurs reçoivent.
 on:
-  push:
-    branches: [main, 'essai/**']
-  pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Numéro à publier, le même que dans StarwrightV2.csproj
+        required: true
+      essai:
+        description: Version d'essai (les joueurs ne la reçoivent pas en mise à jour)
+        type: boolean
+        default: true
+
 permissions:
-  contents: write
-  id-token: write
-  attestations: write
+  contents: read
+
 jobs:
-  publier:
-    runs-on: windows-latest
-    timeout-minutes: 30
-    env:
-      GH_TOKEN: ${{ github.token }}
-    defaults:
-      run:
-        shell: bash
+  pret:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with: { dotnet-version: 10.0.x }
+      - env:
+          VERSION: ${{ inputs.version }}
+          ESSAI: ${{ inputs.essai }}
+        run: |
+          [ "$GITHUB_REF" = refs/heads/main ] || [ "$ESSAI" = true ] || { echo "À lancer sur main, sauf pour une version d'essai"; exit 1; }
+          [ "${{ github.event.repository.private }}" = false ] || { echo "Dépôt privé : les joueurs ne verraient pas cette version, et GitHub ne peut pas l'attester"; exit 1; }
+          grep -qF "<Version>$VERSION</Version>" application/src/StarwrightV2.csproj || { echo "Ce numéro n'est pas celui du programme"; exit 1; }
+          node application/outils/verifier-sortie.js
+
+  essais:
+    needs: pret
+    uses: ./.github/workflows/essais.yml
+
+  publier:
+    needs: essais
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      # L'archive même que les essais ont installée.
+      - uses: actions/download-artifact@v4
+        with: { name: Starwright }
       - run: |
-          dotnet publish -c Release -r win-x64 -o pub
-          dotnet publish -c Release -r win-x64 -p:Version=9.9.9 -o suivante
-          for d in pub suivante; do cp LISEZMOI.md LICENSE $d/; done
-      - shell: pwsh
-        run: |
-          foreach ($d in 'pub','suivante') { Push-Location $d; tar -a -c -f "../$d.zip" EditeurSauvegardeNMS.exe LISEZMOI.md LICENSE donnees; Pop-Location }
-      - run: node essais/maj-windows.mjs pub suivante.zip fenetre captures
-      - run: node essais/maj-windows.mjs pub suivante.zip edge captures
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: captures, path: captures, retention-days: 7 }
-      - if: github.ref == 'refs/heads/main'
-        id: v
-        run: |
-          v=$(sed -n 's/.*<Version>\(.*\)<\/Version>.*/\1/p' Editeur.csproj)
-          if gh release view "v$v" >/dev/null 2>&1; then echo "Version $v déjà publiée"; exit 0; fi
-          mv pub.zip Starwright.zip
-          echo "v=$v" >> "$GITHUB_OUTPUT"
-      # Preuve d'origine : relie les fichiers publiés à ce dépôt et à ce commit.
-      - if: steps.v.outputs.v
-        uses: actions/attest@v4
+          if gh release view "v$VERSION" >/dev/null 2>&1; then echo "Version déjà publiée"; exit 1; fi
+          unzip -q Starwright.zip Starwright.exe
+          awk -v h="## $VERSION" '{sub(/\r$/,"")} $0==h{f=1;next} /^## /{f=0} f' NOUVEAUTES.md > notes.txt
+      # Preuve d'origine : relie les fichiers publiés à ce dépôt et à ce commit. Un échec ici ne publie rien.
+      - uses: actions/attest@v4
         with:
           subject-path: |
             Starwright.zip
-            pub/EditeurSauvegardeNMS.exe
-      - if: steps.v.outputs.v
-        run: |
-          v='${{ steps.v.outputs.v }}'
-          awk -v h="## $v" '{sub(/\r$/,"")} $0==h{f=1;next} /^## /{f=0} f' NOUVEAUTES.md > notes.txt
-          gh release create "v$v" Starwright.zip --title "Version $v" --notes-file notes.txt
+            Starwright.exe
+      - env:
+          GENRE: ${{ inputs.essai && '--prerelease' || '--latest' }}
+        run: gh release create "v$VERSION" Starwright.zip --target "$GITHUB_SHA" --title "Starwright $VERSION" --notes-file notes.txt "$GENRE"

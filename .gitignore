@@ -1,6 +1,9 @@
-/bin/
-/obj/
-/donnees/
-/pub/
-/suivante/
-/*.zip
+bin/
+obj/
+target/
+TestResults/
+# Jamais de sauvegarde dans le dépôt
+*.hg
+node_modules/
+__pycache__/
+arret.png
